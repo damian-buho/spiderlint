@@ -31,7 +31,9 @@ ENV NODE_ENV=production                                  \
     SPIDERLINT_LOG_LEVEL=warn                            \
     SPIDERLINT_MODE=cli
 
-COPY --chown=${B19_UID}:${B19_GID} .container/root/ /
+COPY .container/root/build.d/ /build.d/
+COPY --chown=${B19_UID}:${B19_GID} .container/root/deps/ /deps/
+COPY --chown=${B19_UID}:${B19_GID} .container/root/etc/ /etc/
 # Reads the org.spiderlint subtree of a mounted projectfile
 COPY --from=pf-cli /usr/local/bin/pf-cli /usr/local/bin/pf-cli
 
@@ -49,7 +51,14 @@ RUN --mount=type=bind,from=fetch,source=.,target=/fetch                         
 # hadolint ignore=DL3066 # B19_UID comes from the root
 USER ${B19_UID}
 
-COPY --chown=${B19_UID}:${B19_GID} .container/user/ /
+COPY --chown=${B19_UID}:${B19_GID} .container/user/app/ /app/
+COPY .container/user/bootstrap.d/ /bootstrap.d/
+COPY .container/user/build.d/ /build.d/
+COPY .container/user/command.d/ /command.d/
+COPY --chown=${B19_UID}:${B19_GID} .container/user/deps/ /deps/
+COPY .container/user/entrypoint.d/ /entrypoint.d/
+COPY .container/user/healthcheck.d/ /healthcheck.d/
+COPY --chown=${B19_UID}:${B19_GID} .container/user/test.d/ /test.d/
 COPY --chown=${B19_UID}:${B19_GID} package.json package-lock.json tsconfig.json projectfile.yaml ${B19_HOME}/
 COPY --chown=${B19_UID}:${B19_GID} src/                                       ${B19_HOME}/src/
 COPY --chown=${B19_UID}:${B19_GID} presets/                                   ${B19_HOME}/presets/
