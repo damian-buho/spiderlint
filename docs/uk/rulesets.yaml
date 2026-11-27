@@ -240,6 +240,7 @@ org:
               - green/page-co2/excessive
               - html-validate/area-alt
               - html-validate/aria-hidden-body
+              - html-validate/aria-hidden-html
               - html-validate/aria-label-misuse
               - html-validate/attr-case
               - html-validate/attr-delimiter
@@ -1141,6 +1142,7 @@ org:
             rules:
               - html-validate/area-alt
               - html-validate/aria-hidden-body
+              - html-validate/aria-hidden-html
               - html-validate/aria-label-misuse
               - html-validate/attr-case
               - html-validate/attr-delimiter
@@ -1227,6 +1229,7 @@ org:
             rules:
               - html-validate/area-alt
               - html-validate/aria-hidden-body
+              - html-validate/aria-hidden-html
               - html-validate/aria-label-misuse
               - html-validate/empty-heading
               - html-validate/empty-title

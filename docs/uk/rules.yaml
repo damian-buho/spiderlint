@@ -2244,6 +2244,16 @@ org:
               - html-validate:a11y
             references:
               - https://html-validate.org/rules/aria-hidden-body.html
+          - id: html-validate/aria-hidden-html
+            title: "`aria-hidden` must not be used on the `<html>` element as it makes the page inaccessible to assistive technology such as screenreaders"
+            severity: error
+            score: "8.0"
+            scope: page
+            rulesets:
+              - html-validate
+              - html-validate:a11y
+            references:
+              - https://html-validate.org/rules/aria-hidden-html.html
           - id: html-validate/aria-label-misuse
             severity: error
             score: "6.9"
