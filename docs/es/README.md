@@ -201,6 +201,10 @@ Exit codes:
 
 Los ejemplos y la ayuda de cada comando están en [Uso](USAGE.md).
 
+## Configuración
+
+Consulta [Configuración](../CONFIGURATION.md) para ver todos los ajustes.
+
 ## Compilación
 
 Clona el repositorio con sus submódulos:
