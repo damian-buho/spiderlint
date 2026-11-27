@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const CLI = fileURLToPath(new URL("../../src/cli.ts", import.meta.url));
-const { SPIDERLINT_CONFIG: _config, FORCE_COLOR: _force, ...ENVIRONMENT } = process.env;
+const { SPIDERLINT_CONFIG: _config, SPIDERLINT_OUTPUT: _output, FORCE_COLOR: _force, ...ENVIRONMENT } = process.env;
 
 export interface Run {
     code: number;

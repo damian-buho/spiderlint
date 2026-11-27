@@ -22,6 +22,7 @@ import { parsePin } from "./crawl/resolve.ts";
 import { formatNames, formatter, withSources } from "./plugins/index.ts";
 import { NothingStored } from "./store/disk.ts";
 import { writeAgentFiles } from "./report/agent.ts";
+import { emit, OutputError } from "./report/output.ts";
 import { scoreOf, SORTS } from "./rules/score.ts";
 import { explainRule, formatExplanation, formatPresets, formatRules, listPresets, listRules } from "./rules/catalog.ts";
 import { PAGE_COLLECTIONS, PAGE_FORMATS } from "./rules/pages.ts";
@@ -152,7 +153,7 @@ function reportOptions(): Option[] {
         flag("--explain", "print each finding’s fix and docs in human output"),
         flag("--stats", "count, min, median, p95, max, total per numeric fact"),
         flag("--sort <order>", "severity, then impact; or impact alone", "severity"),
-        flag("--output <dir>", "with --format agent, one prompt file per rule in dir"),
+        flag("--output <path>", "write the report to path, - for stdout; with --format agent, a directory of prompts", "stdout", "SPIDERLINT_OUTPUT"),
     ]);
 }
 
@@ -175,16 +176,21 @@ function cacheOptions(): Option[] {
     ]);
 }
 
+// `--output` for a command printing one document.
+function outputOption(): Option {
+    return flag("--output <path>", "write to path instead of stdout, - for stdout", "stdout");
+}
+
 function factOptions(): Option[] {
-    return section("Output", [flag("--format <format>", FACT_FORMATS.join(", "), "human"), repeatable("--facts <glob>", "fact paths to show, repeatable")]);
+    return section("Output", [flag("--format <format>", FACT_FORMATS.join(", "), "human"), repeatable("--facts <glob>", "fact paths to show, repeatable"), outputOption()]);
 }
 
 function listingOptions(): Option[] {
-    return section("Output", [flag("--format <format>", "human or json", "human", "SPIDERLINT_FORMAT")]);
+    return section("Output", [flag("--format <format>", "human or json", "human", "SPIDERLINT_FORMAT"), outputOption()]);
 }
 
 function pageOptions(): Option[] {
-    return section("Output", [flag("--format <format>", PAGE_FORMATS.join(" or "), "yaml"), flag("--lang <tag>", LANGUAGES.join(", "), "from LC_ALL, LC_MESSAGES or LANG"), flag("--output <dir>", "with --format markdown, the directory to write pages in")]);
+    return section("Output", [flag("--format <format>", PAGE_FORMATS.join(" or "), "yaml"), flag("--lang <tag>", LANGUAGES.join(", "), "from LC_ALL, LC_MESSAGES or LANG"), flag("--output <path>", "yaml: write the catalog to path, - for stdout; markdown: the directory to write pages in", "stdout")]);
 }
 
 const VERBS: Verb[] = [
@@ -197,7 +203,7 @@ const VERBS: Verb[] = [
         options: () => [...crawlOptions(), ...ruleOptions(), ...reportOptions(), ...cacheOptions()],
         examples: [
             ["Audit a site with the recommended rules", "spiderlint audit example.com"],
-            ["Write a SARIF report for code scanning", "spiderlint audit example.com --format sarif > report.sarif"],
+            ["Write a SARIF report for code scanning", "spiderlint audit example.com --format sarif --output report.sarif"],
             ["Run every rule except Lighthouse’s", "spiderlint audit example.com --rules all --exclude-rules 'lighthouse/*'"],
             ["Check a single rule", "spiderlint audit example.com --rules http/alt-svc-h3/missing"],
             ["Audit only the URLs listed in a file", "spiderlint audit --source list:urls.txt"],
@@ -234,7 +240,7 @@ const VERBS: Verb[] = [
         summary: "print the stored report again, in any format",
         about: [DOMAIN, TARGETS],
         options: () => [...reportOptions(), ...storeOptions()],
-        examples: [["Turn the last report into a web page", "spiderlint show-report example.com --format html > report.html"]],
+        examples: [["Turn the last report into a web page", "spiderlint show-report example.com --format html --output report.html"]],
     },
     {
         name: "show-facts",
@@ -263,7 +269,7 @@ const VERBS: Verb[] = [
         group: "Inspect",
         summary: "count the pages in each URL group",
         about: ["Crawls the site and names the pages no group in org.spiderlint.groups matched.", DOMAIN, TARGETS],
-        options: crawlOptions,
+        options: () => [...crawlOptions(), ...section("Output", [outputOption()])],
         examples: [["Check the groups match the site’s templates", "spiderlint list-groups example.com --max-pages 200"]],
     },
     {
@@ -429,7 +435,18 @@ function program(act: (command: Command) => Promise<void>): Command {
     root.helpCommand("help [command]", "show a command’s options and examples");
     root.addHelpText("before", () => [paint()("bold", "spiderlint"), DESCRIPTION, paint()("underline", HOMEPAGE), ""].join("\n"));
     root.addHelpText("after", () =>
-        ["", `Run ${paint()("green", "spiderlint <command> --help")} for a command’s options and examples.`, "", paint()("bold", "Exit codes:"), "  0  clean", "  1  findings at or above --fail-on", "  2  usage or config error", "  3  nothing fetched, or an --offline cache miss", "  4  the run failed"].join("\n"),
+        [
+            "",
+            `Run ${paint()("green", "spiderlint <command> --help")} for a command’s options and examples.`,
+            "",
+            paint()("bold", "Exit codes:"),
+            "  0  clean",
+            "  1  findings at or above --fail-on",
+            "  2  usage or config error",
+            "  3  nothing fetched, or an --offline cache miss",
+            "  4  the run failed",
+            "  7  --output can’t be written",
+        ].join("\n"),
     );
     const shared = root.options.filter((option) => !option.hidden && option.long !== "--version").map((option) => option.flags.split(" ", 1)[0]);
     for (const verb of VERBS) {
@@ -520,13 +537,23 @@ function flagSettings(values: Record<string, unknown>): Settings {
     };
 }
 
+// Whether `output` names a file or directory rather than stdout.
+function isToFile(output: string | undefined): boolean {
+    return output !== undefined && output !== "-";
+}
+
+// The stdout painter for the --color choice, plain for a file unless --color asks for it.
+function paintFor(values: Flags): Paint {
+    return painter(process.stdout, values.color ?? (isToFile(values.output) ? false : undefined));
+}
+
 // One line naming the bad flag, pointing at --help; exit code 2.
 function usageError(message: string): number {
     console.error(`spiderlint: ${message} (see spiderlint --help)`);
     return 2;
 }
 
-// Exit codes: 0 clean, 1 findings, 2 usage or config, 3 no seed fetched or an --offline miss, 4 the run failed.
+// Exit codes: 0 clean, 1 findings, 2 usage or config, 3 no seed fetched or an --offline miss, 4 the run failed, 7 --output can’t be written.
 async function main(argv: string[]): Promise<number> {
     let code = 0;
     const root = program(async (command) => {
@@ -563,15 +590,15 @@ async function execute(verb: Command): Promise<number> {
         if (command === "explain-rule") {
             await loadPlugins(config.plugins, config.pluginSettings);
             const explained = explainRule(config, seeds[0] as string);
-            console.log(config.format === "json" ? JSON.stringify(explained, undefined, 2) : formatExplanation(explained, painter(process.stdout, values.color)));
+            emit(values.output, config.format === "json" ? JSON.stringify(explained, undefined, 2) : formatExplanation(explained, paintFor(values)));
             return 0;
         }
         if (command === "list-rules" || command === "list-presets") {
             await loadPlugins(config.plugins, config.pluginSettings);
-            const paint = painter(process.stdout, values.color);
+            const paint = paintFor(values);
             const listed = command === "list-rules" ? listRules(config, seeds) : listPresets(config);
-            if (config.format === "json") console.log(JSON.stringify(listed, undefined, 2));
-            else console.log(command === "list-rules" ? formatRules(listed as ReturnType<typeof listRules>, paint) : formatPresets(listed as ReturnType<typeof listPresets>, paint));
+            if (config.format === "json") emit(values.output, JSON.stringify(listed, undefined, 2));
+            else emit(values.output, command === "list-rules" ? formatRules(listed as ReturnType<typeof listRules>, paint) : formatPresets(listed as ReturnType<typeof listPresets>, paint));
             return 0;
         }
         // `purge-cache` may name a bucket before its domains.
@@ -583,7 +610,7 @@ async function execute(verb: Command): Promise<number> {
         // Command-line domains win over every declared site; with none declared the shared settings are the one site.
         const chosen = targets.length > 0 || Object.keys(sites).length === 0 ? [["", {}] as const] : Object.entries(sites).filter(([name]) => named.length === 0 || named.includes(name));
         const isFacts = command === "show-facts" || command === "export-facts";
-        if (chosen.length > 1 && (isFacts || config.format !== "human")) throw new ConfigError(`${isFacts ? command : `--format ${config.format}`}: one document per run, pick a site with --site (declared: ${Object.keys(sites).join(", ")})`);
+        if (chosen.length > 1 && (isFacts || config.format !== "human" || isToFile(values.output))) throw new ConfigError(`${isFacts ? command : isToFile(values.output) ? "--output" : `--format ${config.format}`}: one document per run, pick a site with --site (declared: ${Object.keys(sites).join(", ")})`);
         let worst = 0;
         for (const [name, site] of chosen) {
             if (name) log.debug({ site: name }, "site selected");
@@ -595,6 +622,10 @@ async function execute(verb: Command): Promise<number> {
         if (error instanceof Interrupted) {
             log.warn({ command, code: error.code }, error.message);
             return error.code;
+        }
+        if (error instanceof OutputError) {
+            console.error(`spiderlint: ${error.message}`);
+            return 7;
         }
         const isConfig = error instanceof ConfigError;
         const isOfflineMiss = error instanceof OfflineMiss || error instanceof NothingStored;
@@ -626,7 +657,6 @@ async function run(verb: Command, targets: string[], bucket: string | undefined,
             verb.outputHelp({ error: true });
             return 2;
         }
-        if (formatName !== "agent" && values.output !== undefined) throw new ConfigError(`--output: writes one file per rule for --format agent only, not ${formatName}`);
         if (command === "purge-cache") {
             const olderThan = parseDuration(values["older-than"] ?? "0");
             if (olderThan === undefined) throw new ConfigError(`--older-than: invalid duration ${values["older-than"]} (expected seconds or 45s, 30m, 24h, 7d)`);
@@ -649,20 +679,22 @@ async function run(verb: Command, targets: string[], bucket: string | undefined,
             console.log(`${pages.length} pages stored in ${store}`);
             return pages.length === 0 ? 3 : 0;
         }
-        // A report to stdout in the chosen format, or one agent prompt per rule under --output.
+        // A report to stdout or the --output file in the chosen format, or one agent prompt per rule under the --output directory.
         const sort = pick("--sort", values.sort ?? "severity", SORTS);
-        const emit = async (report: Report) =>
-            values.output === undefined ? console.log(format(report, painter(process.stdout, values.color), config.fold === false, undefined, values["show-hints"] === true, values.explain === true, values.stats === true, sort)) : writeAgentFiles(values.output, report, values["show-hints"] === true, sort);
+        const output = values.output ?? (process.env.SPIDERLINT_OUTPUT || undefined);
+        log.debug({ output, flag: values.output, format: formatName }, "report output chosen");
+        const report = async (report: Report) =>
+            formatName === "agent" && isToFile(output) ? writeAgentFiles(output as string, report, values["show-hints"] === true, sort) : emit(output, format(report, paintFor({ ...values, output }), config.fold === false, undefined, values["show-hints"] === true, values.explain === true, values.stats === true, sort));
         if (command === "lint" || command === "show-report") {
             const stored = command === "lint" ? await lintStore(config, store as string, observer) : await reportStore(store as string);
-            await emit(stored);
+            await report(stored);
             return exitCode(stored, config.failOn);
         }
         const options = command === "audit" ? { store, resume: values.resume === true, observer } : { observer };
-        const report = await audit(config, options);
-        if (command === "list-groups") console.log(groupsOf(report));
-        else await emit(report);
-        return command === "audit" ? exitCode(report, config.failOn) : report.pages.length === 0 ? 3 : 0;
+        const audited = await audit(config, options);
+        if (command === "list-groups") emit(values.output, groupsOf(audited));
+        else await report(audited);
+        return command === "audit" ? exitCode(audited, config.failOn) : audited.pages.length === 0 ? 3 : 0;
     }
 }
 
@@ -674,12 +706,11 @@ function pages(name: string, values: Flags): number {
     const collection = PAGE_COLLECTIONS[name] as (typeof PAGE_COLLECTIONS)[string];
     log.debug({ name, format, lang, output: values.output }, "collection pages chosen");
     if (format === "yaml") {
-        if (values.output !== undefined) return usageError("--output: only with --format markdown");
-        console.log(collection.catalog(t));
+        emit(values.output, collection.catalog(t), 0o644);
         return 0;
     }
-    if (values.output === undefined) return usageError("--format markdown: needs --output <dir>");
-    const pages = collection.write(values.output, t);
+    if (!isToFile(values.output)) return usageError(`${name} --format markdown writes one page per entry into a directory: name it with --output <dir>`);
+    const pages = collection.write(values.output as string, t);
     console.log(`${pages} pages written to ${values.output}`);
     return 0;
 }
@@ -691,7 +722,7 @@ async function facts(command: string, config: Config, store: string | undefined,
     log.debug({ format, isAll, store, picks: values.facts }, "facts export chosen");
     if (config.seeds.length === 0) throw new ConfigError(`${command}: no domain, and org.spiderlint names no targets`);
     const { pages, site } = isAll ? await factsStore(config, store as string) : await audit({ ...config, maxPages: 1, groups: { default: { rules: [] } } }, { observer });
-    console.log(formatFacts(pages, site, format, values.facts ?? [], !isAll, painter(process.stdout, values.color)));
+    emit(values.output, formatFacts(pages, site, format, values.facts ?? [], !isAll, paintFor(values)));
     return pages.length === 0 ? 3 : 0;
 }
 

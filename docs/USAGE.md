@@ -70,6 +70,7 @@ Exit codes:
   2  usage or config error
   3  nothing fetched, or an --offline cache miss
   4  the run failed
+  7  --output can’t be written
 ```
 
 ## Audit a site
@@ -193,7 +194,9 @@ Report:
   --stats                   count, min, median, p95, max, total per numeric fact
   --sort <order>            severity, then impact; or impact alone
                             (default: severity)
-  --output <dir>            with --format agent, one prompt file per rule in dir
+  --output <path>           write the report to path, - for stdout; with
+                            --format agent, a directory of prompts
+                            (default: stdout, env: SPIDERLINT_OUTPUT)
 
 Store:
   --store <dir>             store directory
@@ -213,7 +216,7 @@ Examples:
   Audit a site with the recommended rules:
     spiderlint audit example.com
   Write a SARIF report for code scanning:
-    spiderlint audit example.com --format sarif > report.sarif
+    spiderlint audit example.com --format sarif --output report.sarif
   Run every rule except Lighthouse’s:
     spiderlint audit example.com --rules all --exclude-rules 'lighthouse/*'
   Check a single rule:
@@ -317,6 +320,8 @@ Show a rule’s facts, expectation and fix.
 
 Output:
   --format <format>  human or json (default: human, env: SPIDERLINT_FORMAT)
+  --output <path>    write to path instead of stdout, - for stdout
+                     (default: stdout)
 
 Options for every command, see spiderlint --help:
   --config, --site, --[no-]color, --[no-]progress, --log-level
@@ -343,6 +348,8 @@ site.
 Output:
   --format <format>  human, json, yaml, csv (default: human)
   --facts <glob>     fact paths to show, repeatable
+  --output <path>    write to path instead of stdout, - for stdout
+                     (default: stdout)
 
 Store:
   --store <dir>      store directory (default: /app/.cache/spiderlint/<host>)
@@ -394,7 +401,9 @@ Report:
   --stats                count, min, median, p95, max, total per numeric fact
   --sort <order>         severity, then impact; or impact alone
                          (default: severity)
-  --output <dir>         with --format agent, one prompt file per rule in dir
+  --output <path>        write the report to path, - for stdout; with --format
+                         agent, a directory of prompts
+                         (default: stdout, env: SPIDERLINT_OUTPUT)
 
 Store:
   --store <dir>          store directory
@@ -476,6 +485,10 @@ Crawl:
   --no-browser-install      fail on a missing browser, print its install command
                             (env: SPIDERLINT_BROWSER_INSTALL=false)
 
+Output:
+  --output <path>           write to path instead of stdout, - for stdout
+                            (default: stdout)
+
 Options for every command, see spiderlint --help:
   --config, --site, --[no-]color, --[no-]progress, --log-level
 
@@ -493,6 +506,8 @@ List the shipped rulesets and their groups.
 
 Output:
   --format <format>  human or json (default: human, env: SPIDERLINT_FORMAT)
+  --output <path>    write to path instead of stdout, - for stdout
+                     (default: stdout)
 
 Options for every command, see spiderlint --help:
   --config, --site, --[no-]color, --[no-]progress, --log-level
@@ -527,6 +542,8 @@ Rules:
 
 Output:
   --format <format>      human or json (default: human, env: SPIDERLINT_FORMAT)
+  --output <path>        write to path instead of stdout, - for stdout
+                         (default: stdout)
 
 Options for every command, see spiderlint --help:
   --config, --site, --[no-]color, --[no-]progress, --log-level
@@ -577,7 +594,9 @@ page per rule family and index.md into --output.
 Output:
   --format <format>  yaml or markdown (default: yaml)
   --lang <tag>       en, es, uk (default: from LC_ALL, LC_MESSAGES or LANG)
-  --output <dir>     with --format markdown, the directory to write pages in
+  --output <path>    yaml: write the catalog to path, - for stdout; markdown:
+                     the directory to write pages in
+                     (default: stdout)
 
 Options for every command, see spiderlint --help:
   --config, --site, --[no-]color, --[no-]progress, --log-level
@@ -603,7 +622,9 @@ the sibling rules directory.
 Output:
   --format <format>  yaml or markdown (default: yaml)
   --lang <tag>       en, es, uk (default: from LC_ALL, LC_MESSAGES or LANG)
-  --output <dir>     with --format markdown, the directory to write pages in
+  --output <path>    yaml: write the catalog to path, - for stdout; markdown:
+                     the directory to write pages in
+                     (default: stdout)
 
 Options for every command, see spiderlint --help:
   --config, --site, --[no-]color, --[no-]progress, --log-level
@@ -704,6 +725,8 @@ Crawl:
 Output:
   --format <format>         human, json, yaml, csv (default: human)
   --facts <glob>            fact paths to show, repeatable
+  --output <path>           write to path instead of stdout, - for stdout
+                            (default: stdout)
 
 Options for every command, see spiderlint --help:
   --config, --site, --[no-]color, --[no-]progress, --log-level
@@ -738,7 +761,9 @@ Report:
   --explain          print each finding’s fix and docs in human output
   --stats            count, min, median, p95, max, total per numeric fact
   --sort <order>     severity, then impact; or impact alone (default: severity)
-  --output <dir>     with --format agent, one prompt file per rule in dir
+  --output <path>    write the report to path, - for stdout; with --format
+                     agent, a directory of prompts
+                     (default: stdout, env: SPIDERLINT_OUTPUT)
 
 Store:
   --store <dir>      store directory (default: /app/.cache/spiderlint/<host>)
@@ -748,7 +773,7 @@ Options for every command, see spiderlint --help:
 
 Examples:
   Turn the last report into a web page:
-    spiderlint show-report example.com --format html > report.html
+    spiderlint show-report example.com --format html --output report.html
 ```
 
 ## spiderlint warm-cache

@@ -197,6 +197,7 @@ Exit codes:
   2  usage or config error
   3  nothing fetched, or an --offline cache miss
   4  the run failed
+  7  --output can’t be written
 ```
 
 Приклади й довідка кожної команди — у [Використання](USAGE.md).

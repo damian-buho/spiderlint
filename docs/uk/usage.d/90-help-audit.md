@@ -96,7 +96,9 @@ Report:
   --stats                   count, min, median, p95, max, total per numeric fact
   --sort <order>            severity, then impact; or impact alone
                             (default: severity)
-  --output <dir>            with --format agent, one prompt file per rule in dir
+  --output <path>           write the report to path, - for stdout; with
+                            --format agent, a directory of prompts
+                            (default: stdout, env: SPIDERLINT_OUTPUT)
 
 Store:
   --store <dir>             store directory
@@ -116,7 +118,7 @@ Examples:
   Audit a site with the recommended rules:
     spiderlint audit example.com
   Write a SARIF report for code scanning:
-    spiderlint audit example.com --format sarif > report.sarif
+    spiderlint audit example.com --format sarif --output report.sarif
   Run every rule except Lighthouse’s:
     spiderlint audit example.com --rules all --exclude-rules 'lighthouse/*'
   Check a single rule:

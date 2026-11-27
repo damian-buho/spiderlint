@@ -20,6 +20,8 @@ site.
 Output:
   --format <format>  human, json, yaml, csv (default: human)
   --facts <glob>     fact paths to show, repeatable
+  --output <path>    write to path instead of stdout, - for stdout
+                     (default: stdout)
 
 Store:
   --store <dir>      store directory (default: /app/.cache/spiderlint/<host>)

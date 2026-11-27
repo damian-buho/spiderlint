@@ -28,6 +28,8 @@ Rules:
 
 Output:
   --format <format>      human or json (default: human, env: SPIDERLINT_FORMAT)
+  --output <path>        write to path instead of stdout, - for stdout
+                         (default: stdout)
 
 Options for every command, see spiderlint --help:
   --config, --site, --[no-]color, --[no-]progress, --log-level

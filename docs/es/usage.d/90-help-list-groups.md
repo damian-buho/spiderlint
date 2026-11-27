@@ -69,6 +69,10 @@ Crawl:
   --no-browser-install      fail on a missing browser, print its install command
                             (env: SPIDERLINT_BROWSER_INSTALL=false)
 
+Output:
+  --output <path>           write to path instead of stdout, - for stdout
+                            (default: stdout)
+
 Options for every command, see spiderlint --help:
   --config, --site, --[no-]color, --[no-]progress, --log-level
 

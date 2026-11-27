@@ -26,7 +26,9 @@ Report:
   --explain          print each finding’s fix and docs in human output
   --stats            count, min, median, p95, max, total per numeric fact
   --sort <order>     severity, then impact; or impact alone (default: severity)
-  --output <dir>     with --format agent, one prompt file per rule in dir
+  --output <path>    write the report to path, - for stdout; with --format
+                     agent, a directory of prompts
+                     (default: stdout, env: SPIDERLINT_OUTPUT)
 
 Store:
   --store <dir>      store directory (default: /app/.cache/spiderlint/<host>)
@@ -36,5 +38,5 @@ Options for every command, see spiderlint --help:
 
 Examples:
   Turn the last report into a web page:
-    spiderlint show-report example.com --format html > report.html
+    spiderlint show-report example.com --format html --output report.html
 ```

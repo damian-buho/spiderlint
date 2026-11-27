@@ -17,7 +17,9 @@ the sibling rules directory.
 Output:
   --format <format>  yaml or markdown (default: yaml)
   --lang <tag>       en, es, uk (default: from LC_ALL, LC_MESSAGES or LANG)
-  --output <dir>     with --format markdown, the directory to write pages in
+  --output <path>    yaml: write the catalog to path, - for stdout; markdown:
+                     the directory to write pages in
+                     (default: stdout)
 
 Options for every command, see spiderlint --help:
   --config, --site, --[no-]color, --[no-]progress, --log-level

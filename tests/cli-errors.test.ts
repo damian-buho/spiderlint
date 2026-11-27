@@ -57,10 +57,10 @@ describe("cli-errors", () => {
         assert.doesNotMatch(run.stderr, /Usage:/);
     });
 
-    it("exits 2 on --output with a format other than agent", async () => {
-        const run = await spiderlint(directory, "audit", "https://example.com/", "--format", "json", "--output", directory);
-        assert.equal(run.code, 2);
-        assert.match(run.stderr, /--output: writes one file per rule for --format agent only, not json/);
+    it("exits 7 on an --output naming a directory, saying so", async () => {
+        const run = await spiderlint(directory, "list-presets", "--output", directory);
+        assert.equal(run.code, 7, run.stderr);
+        assert.match(run.stderr, /^spiderlint: Can’t write .+: the name is a directory\. Name a file, or - for stdout\.$/m);
     });
 
     it("exits 4 when the run itself fails", async () => {

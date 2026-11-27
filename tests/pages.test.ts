@@ -156,10 +156,10 @@ describe("rule pages", () => {
         for (const name of rulesets) assert.ok(presets.has(name), name);
     });
 
-    it("exits 2 on markdown without --output, yaml with --output and an unknown --lang", async () => {
+    it("exits 2 on markdown without a directory and an unknown --lang", async () => {
         for (const flags of [
             ["--format", "markdown"],
-            ["--output", directory],
+            ["--format", "markdown", "--output", "-"],
             ["--lang", "xx"],
             ["--format", "html"],
         ]) {

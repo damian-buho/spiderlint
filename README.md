@@ -195,6 +195,7 @@ Exit codes:
   2  usage or config error
   3  nothing fetched, or an --offline cache miss
   4  the run failed
+  7  --output can’t be written
 ```
 
 Examples and every command’s help are in [Usage](docs/USAGE.md).
