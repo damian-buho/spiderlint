@@ -199,7 +199,7 @@ Exit codes:
 
 Examples and every command’s help are in [Usage](docs/USAGE.md).
 
- ## Configuration
+## Configuration
 
 See [Configuration](docs/CONFIGURATION.md) for every setting.
 
