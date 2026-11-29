@@ -1577,14 +1577,6 @@ Refresh the shared ClamAV virus database
 
 > Image: D9T_MISC_TOOLS_IMAGE
 
-### `clamav-scan-source`
-
-Scan project source for malware (clamav)
-
-`auto-clamav fs`
-
-> Image: D9T_MISC_TOOLS_IMAGE
-
 ### `gitleaks`
 
 Scan Git history for leaked secrets
