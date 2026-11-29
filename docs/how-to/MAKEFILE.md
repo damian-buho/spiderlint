@@ -1777,6 +1777,10 @@ Run the healthcheck.d scripts inside the running container
 
 Restart the compose stack with the image on a read-only root and assert it turns healthy
 
+### `container-restricted-probe`
+
+Restart the compose stack read-only under Pod Security restricted and assert it turns healthy
+
 ### `container-test`
 
 Run the test.d suite inside the running container
