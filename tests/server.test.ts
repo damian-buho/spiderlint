@@ -800,7 +800,7 @@ function slotted(workers: number): () => ReturnType<typeof settingsOf> {
 
 // A Redis and a queue answering `tick`, recording what it queued, removed and marked; a host in `taken` is already queued.
 function scheduling(known: Record<string, string>, waiting = 0, taken: string[] = [], active = 0, prioritized = 0) {
-    const calls = { added: [] as string[], removed: [] as string[], marked: [] as string[], held: [] as number[], priorities: [] as (number | undefined)[] };
+    const calls = { added: [] as string[], removed: [] as string[], marked: [] as string[], held: [] as number[], priorities: [] as (number | undefined)[], settings: [] as Record<string, unknown>[] };
     const multi = (host = "") => ({ hget: (_key: string, field: string) => multi(field), hdel: () => multi(host), exec: async () => [[undefined, known[host]]] });
     const redis = {
         hgetall: async () => known,
@@ -814,8 +814,9 @@ function scheduling(known: Record<string, string>, waiting = 0, taken: string[] 
     };
     const queue = {
         getJobCounts: async () => ({ waiting, prioritized, active }),
-        add: async (_name: string, data: { host: string }, options: { priority?: number }) => {
+        add: async (_name: string, data: { host: string; settings: Record<string, unknown> }, options: { priority?: number }) => {
             calls.added.push(data.host);
+            calls.settings.push(data.settings);
             calls.priorities.push(options.priority);
             return { id: `${data.host}-new` };
         },
@@ -835,11 +836,29 @@ async function fetched(app: ReturnType<typeof api>, path: string): Promise<{ sta
 describe("examples", () => {
     it("reads bare domains as https seeds, rescans weekly and keeps previews unless told otherwise", () => {
         const settings = settingsOf({ examples: { sites: ["elpais.com", "http://a.test/x"] } });
-        assert.deepEqual(settings.examples, { sites: ["https://elpais.com/", "http://a.test/x"], every: 604_800 });
+        assert.deepEqual(settings.examples, { sites: ["https://elpais.com/", "http://a.test/x"], every: 604_800, settings: {} });
         assert.deepEqual([settingsOf({}).examples.sites, settingsOf({}).previews, settingsOf({ previews: false }).previews], [[], true, false]);
         assert.throws(() => settingsOf({ examples: { sites: ["ftp://a.test/"] } }), ConfigError);
         assert.throws(() => settingsOf({ examples: { sites: ["a.test", "a.test"] } }), ConfigError);
         assert.throws(() => settingsOf({ examples: { every: 0 } }), ConfigError);
+    });
+
+    it("keys each site’s own scan settings by its seed, and refuses settings for a site not listed", () => {
+        const full = { rules: ["all"], "exclude-rules": ["lighthouse/*"] };
+        const settings = settingsOf({ examples: { sites: ["a.test", "b.test"], settings: { "a.test": full } } });
+        assert.deepEqual(settings.examples.settings, { "https://a.test/": full });
+        assert.throws(() => settingsOf({ examples: { sites: ["a.test"], settings: { "c.test": full } } }), /c\.test\/ not listed in sites/);
+        assert.throws(() => settingsOf({ examples: { sites: ["a.test"], settings: { "a.test": [] } } }), ConfigError);
+    });
+
+    it("scans an example with its own settings and the rest with the defaults", async () => {
+        const settings = settingsOf({ examples: { every: "1h", sites: ["a.test", "b.test"], settings: { "b.test": { rules: ["all"], "exclude-rules": ["lighthouse/*"] } } } });
+        const plain = scheduling({});
+        await tick({ ...plain.jobs, settings: () => settings }, NOW);
+        const tuned = scheduling({ "a.test": exampleEntry("a.test", NOW) });
+        await tick({ ...tuned.jobs, settings: () => settings }, NOW);
+        const [a, b] = [plain.calls.settings[0], tuned.calls.settings[0]];
+        assert.deepEqual([plain.calls.added, tuned.calls.added, a?.rules, b?.rules, b?.["exclude-rules"]], [["a.test"], ["b.test"], undefined, ["all"], ["lighthouse/*"]]);
     });
 
     it("queues the unscanned site first, then the oldest, and none while a scan waits", async () => {

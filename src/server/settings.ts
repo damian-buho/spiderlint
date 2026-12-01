@@ -46,7 +46,7 @@ export interface ServerSettings {
     // Whether a finished scan keeps a thumbnail of its seed’s first screen.
     previews: boolean;
     // Seeds the instance scans by itself, each again once its last scan is `every` seconds old.
-    examples: { sites: string[]; every: number };
+    examples: { sites: string[]; every: number; settings: Record<string, Record<string, unknown>> };
     workers: number;
     maxQueued: number;
     allowPrivate: boolean;
@@ -85,7 +85,7 @@ const schema = {
         retention: duration,
         recent: { type: "integer", minimum: 0 },
         previews: { type: "boolean" },
-        examples: { type: "object", additionalProperties: false, properties: { every: duration, sites: { type: "array", uniqueItems: true, items: { type: "string", minLength: 1 } } } },
+        examples: { type: "object", additionalProperties: false, properties: { every: duration, sites: { type: "array", uniqueItems: true, items: { type: "string", minLength: 1 } }, settings: { type: "object", additionalProperties: { type: "object" } } } },
         workers: positive,
         "max-queued": positive,
         "allow-private": { type: "boolean" },
@@ -210,7 +210,7 @@ export function settingsOf(raw: unknown): ServerSettings {
         retention: seconds((value.retention as string | number | undefined) ?? "7d"),
         recent: (value.recent as number | undefined) ?? 10,
         previews: (value.previews as boolean | undefined) ?? true,
-        examples: examplesOf(value.examples as { sites?: string[]; every?: string | number } | undefined),
+        examples: examplesOf(value.examples as RawExamples | undefined),
         workers: (value.workers as number | undefined) ?? 2,
         maxQueued: (value["max-queued"] as number | undefined) ?? 100,
         allowPrivate,
@@ -223,16 +223,28 @@ export function settingsOf(raw: unknown): ServerSettings {
     };
 }
 
-// The example seeds as URLs, a bare domain as https, rescanned weekly unless set.
-function examplesOf(raw: { sites?: string[]; every?: string | number } | undefined): ServerSettings["examples"] {
-    const sites = (raw?.sites ?? []).map((site) => {
-        const url = /^[a-z][\d+.a-z-]*:\/\//i.test(site) ? site : `https://${site}/`;
-        if (!URL.canParse(url) || !/^https?:$/.test(new URL(url).protocol)) throw new ConfigError(`server/examples/sites: invalid site ${site}`);
-        return new URL(url).href;
-    });
+interface RawExamples {
+    sites?: string[];
+    every?: string | number;
+    settings?: Record<string, Record<string, unknown>>;
+}
+
+// An example site as its seed URL, a bare domain as https.
+function exampleUrl(site: string, key: string): string {
+    const url = /^[a-z][\d+.a-z-]*:\/\//i.test(site) ? site : `https://${site}/`;
+    if (!URL.canParse(url) || !/^https?:$/.test(new URL(url).protocol)) throw new ConfigError(`server/examples/${key}: invalid site ${site}`);
+    return new URL(url).href;
+}
+
+// The example seeds as URLs with the scan settings each names, rescanned weekly unless set.
+function examplesOf(raw: RawExamples | undefined): ServerSettings["examples"] {
+    const sites = (raw?.sites ?? []).map((site) => exampleUrl(site, "sites"));
+    const settings = Object.fromEntries(Object.entries(raw?.settings ?? {}).map(([site, scan]) => [exampleUrl(site, "settings"), scan]));
+    const unlisted = Object.keys(settings).filter((url) => !sites.includes(url));
+    if (unlisted.length > 0) throw new ConfigError(`server/examples/settings: ${unlisted.join(", ")} not listed in sites`);
     const every = seconds(raw?.every ?? "7d");
-    log.info({ sites: sites.length, every }, "examples configured");
-    return { sites, every };
+    log.info({ sites: sites.length, tuned: Object.keys(settings).length, every }, "examples configured");
+    return { sites, every, settings };
 }
 
 // The fragments and assets directory the settings name, read now so a bad one is refused.

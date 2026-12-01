@@ -13,12 +13,12 @@ const LOCK = `${PREFIX}:examples:tick`;
 // What scheduling examples reads: the queue, its Redis and the live settings.
 type Scheduling = Pick<Jobs, "queue" | "redis" | "settings">;
 
-// The configured sites as their policies admit them, in the order configured; a refused one is logged and left out.
+// The configured sites with their own scan settings as their policies admit them, in the order configured; a refused one is logged and left out.
 function admitted(jobs: Scheduling): Admitted[] {
     const settings = jobs.settings();
     return settings.examples.sites.flatMap((url) => {
         try {
-            return [admit({ url }, settings)];
+            return [admit({ url, settings: settings.examples.settings[url] }, settings)];
         } catch (error) {
             if (!(error instanceof Refusal)) throw error;
             log.warn({ url, code: error.code, error: error.message }, "example refused by its policy");

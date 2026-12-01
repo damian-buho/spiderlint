@@ -45,6 +45,8 @@ previews: true # a finished scan keeps a thumbnail of its seed’s first screen;
 examples: # sites the instance scans by itself and lists under /examples; none without sites
   every: 7d # a site is rescanned once its last example is this old
   sites: [www.bbc.com, elpais.com, https://www.wikipedia.org/] # a bare domain is https
+  settings: # a listed site’s own `org.spiderlint` request settings, clamped by its policy like a visitor’s
+    elpais.com: { rules: [all], exclude-rules: [lighthouse/*] }
 workers: 2 # scans one worker process runs at a time
 max-queued: 100 # a new job is refused with 503 while this many wait
 allow-private: false # true lets scans reach loopback and private networks, and allows the browser
@@ -271,7 +273,8 @@ longest: a site never scanned, else one whose last example is `every` old. A hos
 tried once per `every`, finished or not. Examples leave one of `workers` to readers
 and queue behind their scans, so with `workers: 1` an example can still hold the only
 worker until it ends. Each example runs under the policy its host
-matches, with no client bucket or host window charged. Its report and preview never
+matches, with no client bucket or host window charged, and with the settings
+`examples.settings` names for its site, else the defaults. Its report and preview never
 expire: the next finished example of the host replaces them, and a failed one leaves
 the previous in place. A site removed from the list loses its example within a
 minute. The header links to `/examples` while any site is listed.
