@@ -22,7 +22,7 @@ import { Buckets, clientOf } from "../src/server/clients.ts";
 import { admit, policyFor, presetSettings, presetsOffered, Refusal, grantedSignals, resolveRules } from "../src/server/policy.ts";
 import { addRanges } from "../src/server/providers.ts";
 import { connect, jobId, PARTIAL_FILE, repeatKey, scanQueue, type ScanJob } from "../src/server/queue.ts";
-import { tick } from "../src/server/examples.ts";
+import { census, tick } from "../src/server/examples.ts";
 import { hostSuffix, settingsOf } from "../src/server/settings.ts";
 import { keptPartial, startWorker } from "../src/server/worker.ts";
 import { serveFixture, type Fixture } from "./fixtures/server.ts";
@@ -880,6 +880,17 @@ describe("examples", () => {
         assert.equal(await tick({ ...fresh.jobs, settings: sites }, NOW), undefined);
         const due = scheduling({ "a.test": exampleEntry("a.test", NOW - HOUR) });
         assert.equal(await tick({ ...due.jobs, settings: sites }, NOW), "a.test-new");
+    });
+
+    it("counts examples as due exactly when `every` old, and walled or missing apart", async () => {
+        const known = { "a.test": exampleEntry("a.test", NOW - HOUR), "b.test": exampleEntry("b.test", NOW - HOUR + 1), "c.test": exampleEntry("c.test", NOW, { walled: "cloudflare" }) };
+        const { jobs } = scheduling(known);
+        const counted = await census({ ...jobs, settings: hourly(["a.test", "b.test", "c.test", "d.test"]) }, NOW);
+        assert.deepEqual(counted.states, { missing: 1, walled: 1, due: 1, ready: 1 });
+        assert.equal(counted.oldest, 3600);
+        await tick({ ...jobs, settings: hourly([]) }, NOW + 5000);
+        const { ticked } = await census({ ...jobs, settings: hourly([]) }, NOW);
+        assert.equal(ticked, (NOW + 5000) / 1000);
     });
 
     it("keeps one worker free for visitors, and uses the only worker when there is one", async () => {

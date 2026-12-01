@@ -393,7 +393,11 @@ What each signal carries:
 - Metrics: `spiderlint.http.requests` (route, method, status),
   `spiderlint.refusals` (by `code`, rate windows and client buckets included),
   `spiderlint.queue.depth` (by state), `spiderlint.scan.duration` (seconds, by
-  outcome), `spiderlint.scan.pages` and `spiderlint.extractor.duration`
-  (milliseconds, by extractor).
+  `outcome` `done`, `walled` or `failed`, and `example`), `spiderlint.scan.pages`,
+  `spiderlint.extractor.duration` (milliseconds, by extractor),
+  `spiderlint.examples` (configured examples by `state`: `ready`, `due`,
+  `walled`, `missing`), `spiderlint.examples.oldest.age` (seconds) and
+  `spiderlint.examples.tick.last` (Unix seconds, from the API replica that last
+  checked the examples).
 - Logs: every `pino` record, with the `trace_id` and `span_id` of the span it was
   written in, through `pino-opentelemetry-transport`.

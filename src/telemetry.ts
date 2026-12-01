@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { context, metrics, propagation, SpanStatusCode, trace, type Attributes, type Counter, type Histogram, type ObservableGauge, type Span } from "@opentelemetry/api";
+import { context, metrics, propagation, SpanStatusCode, trace, type Attributes, type Counter, type Histogram, type Meter, type ObservableGauge, type Span } from "@opentelemetry/api";
 import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
 import { CompositePropagator, W3CBaggagePropagator, W3CTraceContextPropagator } from "@opentelemetry/core";
 import dns from "node:dns";
@@ -21,9 +21,19 @@ interface Instruments {
     scanPages: Histogram;
     extractorDuration: Histogram;
     queueDepth: ObservableGauge;
+    examples: ObservableGauge;
+    examplesOldest: ObservableGauge;
+    examplesTicked: ObservableGauge;
 }
 
-const state: { instruments?: Instruments } = {};
+// What the example gauges read: configured sites by state, the oldest report’s age and the last tick, both in seconds.
+export interface ExampleCensus {
+    states: Record<string, number>;
+    oldest?: number;
+    ticked?: number;
+}
+
+const state: { instruments?: Instruments; meter?: Meter } = {};
 
 const tracer = trace.getTracer("spiderlint", VERSION);
 
@@ -56,6 +66,7 @@ export async function startTelemetry(service: string): Promise<Telemetry | undef
     const metering = new MeterProvider({ resource, readers: [new PeriodicExportingMetricReader({ exporter: new OTLPMetricExporter({ httpAgentOptions }), exportIntervalMillis: interval })] });
     metrics.setGlobalMeterProvider(metering);
     const meter = metrics.getMeter("spiderlint", VERSION);
+    state.meter = meter;
     state.instruments = {
         requests: meter.createCounter("spiderlint.http.requests", { description: "API requests by route, method and status" }),
         refusals: meter.createCounter("spiderlint.refusals", { description: "Refused API requests by code" }),
@@ -63,6 +74,9 @@ export async function startTelemetry(service: string): Promise<Telemetry | undef
         scanPages: meter.createHistogram("spiderlint.scan.pages", { description: "Pages per finished scan" }),
         extractorDuration: meter.createHistogram("spiderlint.extractor.duration", { description: "Time per extractor run", unit: "ms" }),
         queueDepth: meter.createObservableGauge("spiderlint.queue.depth", { description: "Scans by queue state" }),
+        examples: meter.createObservableGauge("spiderlint.examples", { description: "Configured examples by state" }),
+        examplesOldest: meter.createObservableGauge("spiderlint.examples.oldest.age", { description: "Age of the oldest example report", unit: "s" }),
+        examplesTicked: meter.createObservableGauge("spiderlint.examples.tick.last", { description: "Unix time this replica last checked the examples", unit: "s" }),
     };
     log.info({ service: name, interval }, "telemetry on, exporting traces and metrics over OTLP");
     return {
@@ -115,9 +129,9 @@ export function countRefusal(code: string): void {
     state.instruments?.refusals.add(1, { code });
 }
 
-// Records one finished or failed scan.
-export function recordScan(seconds: number, outcome: "done" | "failed", pages?: number): void {
-    state.instruments?.scanDuration.record(seconds, { outcome });
+// Records one finished, walled or failed scan, telling examples apart.
+export function recordScan(seconds: number, outcome: "done" | "walled" | "failed", isExample: boolean, pages?: number): void {
+    state.instruments?.scanDuration.record(seconds, { outcome, example: isExample });
     if (pages !== undefined) state.instruments?.scanPages.record(pages);
 }
 
@@ -132,4 +146,19 @@ export function observeQueue(read: () => Promise<Record<string, number>>): void 
         const counts = await read();
         for (const [name, count] of Object.entries(counts)) result.observe(count, { state: name });
     });
+}
+
+// Reports the examples by state, the oldest report’s age and the last tick from `read` on every metric export.
+export function observeExamples(read: () => Promise<ExampleCensus>): void {
+    const { instruments, meter } = state;
+    if (!instruments || !meter) return;
+    meter.addBatchObservableCallback(
+        async (result) => {
+            const census = await read();
+            for (const [name, count] of Object.entries(census.states)) result.observe(instruments.examples, count, { state: name });
+            if (census.oldest !== undefined) result.observe(instruments.examplesOldest, census.oldest);
+            if (census.ticked !== undefined) result.observe(instruments.examplesTicked, census.ticked);
+        },
+        [instruments.examples, instruments.examplesOldest, instruments.examplesTicked],
+    );
 }

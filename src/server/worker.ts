@@ -59,10 +59,10 @@ async function tracedScan(job: ScanJob, redis: Redis, settings: ServerSettings):
     const started = performance.now();
     try {
         const result = await withTraceCarrier(job.data.trace, async () => inSpan("scan job", { "spiderlint.job": String(job.id), "url.full": job.data.url, "spiderlint.policy": job.data.policy }, async () => runScan(job, redis, settings)));
-        recordScan((performance.now() - started) / 1000, "done", result.summary.pages);
+        recordScan((performance.now() - started) / 1000, result.summary.walled ? "walled" : "done", job.data.example === true, result.summary.pages);
         return result;
     } catch (error) {
-        recordScan((performance.now() - started) / 1000, "failed");
+        recordScan((performance.now() - started) / 1000, "failed", job.data.example === true);
         throw error;
     }
 }

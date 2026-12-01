@@ -11,11 +11,11 @@ import { prepareBrowser } from "../crawl/browser.ts";
 import { log } from "../logger.ts";
 import { api } from "./api.ts";
 import { checkClock } from "./clock.ts";
-import { startExamples } from "./examples.ts";
+import { census, startExamples } from "./examples.ts";
 import { connect, scanQueue } from "./queue.ts";
 import { DEFAULT_PATH, watchSettings } from "./settings.ts";
 import { startWorker } from "./worker.ts";
-import { observeQueue, startTelemetry } from "../telemetry.ts";
+import { observeExamples, observeQueue, startTelemetry } from "../telemetry.ts";
 
 const MODES = ["api", "worker", "all"];
 
@@ -50,6 +50,7 @@ async function main(): Promise<void> {
         const redis = connect(url, password);
         const queue = scanQueue(redis, retention);
         observeQueue(async () => queue.getJobCounts("waiting", "active", "delayed", "prioritized"));
+        observeExamples(async () => census({ redis, settings: settings.current }));
         const stopExamples = startExamples({ queue, redis, settings: settings.current });
         const server = serve({ fetch: api(queue, redis, settings.current).fetch, hostname: listen.host, port: listen.port }, (info) => log.info({ address: info.address, port: info.port }, "api listening"));
         closers.push(

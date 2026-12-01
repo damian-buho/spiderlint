@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { log } from "../logger.ts";
+import type { ExampleCensus } from "../telemetry.ts";
 import { enqueue, type Jobs } from "./jobs.ts";
 import { admit, Refusal, type Admitted } from "./policy.ts";
 import { dropExample, exampleReports, PREFIX, previewKey } from "./queue.ts";
@@ -12,6 +13,8 @@ const TICK_MS = 60_000;
 const LOCK = `${PREFIX}:examples:tick`;
 // What scheduling examples reads: the queue, its Redis and the live settings.
 type Scheduling = Pick<Jobs, "queue" | "redis" | "settings">;
+// When this replica last ran `tick`, in milliseconds.
+const last: { ticked?: number } = {};
 
 // The configured sites with their own scan settings as their policies admit them, in the order configured; a refused one is logged and left out.
 function admitted(jobs: Scheduling): Admitted[] {
@@ -43,6 +46,7 @@ export async function tick(jobs: Scheduling, now = Date.now()): Promise<string |
         examples: { every },
         workers,
     } = jobs.settings();
+    last.ticked = now;
     const sites = admitted(jobs);
     const known = await exampleReports(jobs.redis);
     await prune(jobs, new Set(sites.map((site) => site.host)), known.keys());
@@ -59,6 +63,23 @@ export async function tick(jobs: Scheduling, now = Date.now()): Promise<string |
         return job.id;
     }
     return undefined;
+}
+
+// Each configured site as `missing`, `walled`, `due` or `ready`, the oldest report’s age and this replica’s last tick, in seconds.
+export async function census(jobs: Pick<Jobs, "redis" | "settings">, now = Date.now()): Promise<ExampleCensus> {
+    const { sites, every } = jobs.settings().examples;
+    const known = await exampleReports(jobs.redis);
+    const states: Record<string, number> = { missing: 0, walled: 0, due: 0, ready: 0 };
+    let oldest: number | undefined;
+    for (const site of sites) {
+        const entry = known.get(new URL(site).hostname);
+        const age = entry ? now - entry.finished : undefined;
+        const state = age === undefined ? "missing" : entry?.walled ? "walled" : age >= every * 1000 ? "due" : "ready";
+        states[state] = (states[state] ?? 0) + 1;
+        if (age !== undefined) oldest = Math.max(oldest ?? 0, age);
+    }
+    log.debug({ ...states, oldest }, "examples counted");
+    return { states, ...(oldest !== undefined && { oldest: oldest / 1000 }), ...(last.ticked !== undefined && { ticked: last.ticked / 1000 }) };
 }
 
 // Ticks every minute while examples are configured, on the replica that takes the lock; returns the stop.
