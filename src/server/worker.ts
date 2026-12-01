@@ -26,6 +26,8 @@ const CRAWL_SHARE = 0.6;
 const ANALYSIS_SHARE = 0.9;
 // Seconds before the scan’s timeout by which a preview must be done.
 const PREVIEW_MARGIN_S = 5;
+// Share of the container a runner’s crawler may fill, measured over the whole cgroup, before it throttles.
+const CRAWLER_MEMORY_RATIO = "0.9";
 
 // Why a runner exit code failed the scan, as the job’s error says it.
 const EXITS: Record<number, string> = { 2: "invalid settings", 3: "no page could be fetched", 4: "the scan failed" };
@@ -52,6 +54,13 @@ function reasonOf(code: number | null, tail: string[], isTimedOut: boolean, scan
     if (isTimedOut) return `the scan exceeded ${scanTimeout} s`;
     const logged = tail.map((line) => parsed(line)).findLast((entry) => (entry.level ?? 0) >= 50);
     return [EXITS[code ?? 4] ?? `the scan exited with ${code}`, logged?.error].filter(Boolean).join(": ");
+}
+
+// The runner’s environment: JSON logs, and the crawler’s memory share unless the operator set one.
+export function runnerEnvironment(environment: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+    const ratio = environment.CRAWLEE_AVAILABLE_MEMORY_RATIO || CRAWLER_MEMORY_RATIO;
+    log.debug({ ratio }, "runner memory share set");
+    return { ...environment, SPIDERLINT_LOG_FORMAT: "json", CRAWLEE_AVAILABLE_MEMORY_RATIO: ratio };
 }
 
 // One scan as a span continuing the submitting request’s trace, timed by outcome.
@@ -111,7 +120,7 @@ async function runScan(job: ScanJob, redis: Redis, server: ServerSettings): Prom
     const { url, settings, scanTimeout, deny, via, "content-signals": signals } = job.data;
     const previewBy = server.previews && !job.data.hidden ? Date.now() + (scanTimeout - PREVIEW_MARGIN_S) * 1000 : undefined;
     const cwd = await mkdtemp(path.join(tmpdir(), "spiderlint-scan-"));
-    const child = spawn(process.execPath, ["--experimental-strip-types", RUNNER], { cwd, stdio: ["pipe", "pipe", "pipe", "pipe"], env: { ...process.env, SPIDERLINT_LOG_FORMAT: "json" } });
+    const child = spawn(process.execPath, ["--experimental-strip-types", RUNNER], { cwd, stdio: ["pipe", "pipe", "pipe", "pipe"], env: runnerEnvironment() });
     running.add(child);
     log.info({ job: job.id, url, pid: child.pid, scanTimeout }, "scan started");
     let isTimedOut = false;

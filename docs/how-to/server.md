@@ -365,6 +365,10 @@ The health check probes `/healthz` in `api` and `all` modes. A stopped worker
 kills its running scans; the queue hands them to another worker once their lock
 expires.
 
+A scan’s crawler measures the memory of its whole container and slows down once
+that passes 90 % of the container’s limit. `CRAWLEE_AVAILABLE_MEMORY_RATIO` on the
+worker sets another share.
+
 ## Telemetry
 
 Traces, metrics and logs go to an OpenTelemetry collector over OTLP/HTTP once

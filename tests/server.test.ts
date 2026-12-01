@@ -24,7 +24,7 @@ import { addRanges } from "../src/server/providers.ts";
 import { connect, jobId, PARTIAL_FILE, repeatKey, scanQueue, type ScanJob } from "../src/server/queue.ts";
 import { census, tick } from "../src/server/examples.ts";
 import { hostSuffix, settingsOf } from "../src/server/settings.ts";
-import { keptPartial, startWorker } from "../src/server/worker.ts";
+import { keptPartial, runnerEnvironment, startWorker } from "../src/server/worker.ts";
 import { serveFixture, type Fixture } from "./fixtures/server.ts";
 
 const SETTINGS = settingsOf({
@@ -996,6 +996,14 @@ describe("job IDs", () => {
     it("differ for one host at one instant", () => {
         const at = new Date();
         assert.notEqual(jobId("example.org", at), jobId("example.org", at));
+    });
+});
+
+describe("the scan runner’s environment", () => {
+    it("gives the crawler 0.9 of the container unless the operator set a share, an empty one included", () => {
+        assert.deepEqual(runnerEnvironment({ PATH: "/bin" }), { PATH: "/bin", SPIDERLINT_LOG_FORMAT: "json", CRAWLEE_AVAILABLE_MEMORY_RATIO: "0.9" });
+        assert.equal(runnerEnvironment({ CRAWLEE_AVAILABLE_MEMORY_RATIO: "0.5" }).CRAWLEE_AVAILABLE_MEMORY_RATIO, "0.5");
+        assert.equal(runnerEnvironment({ CRAWLEE_AVAILABLE_MEMORY_RATIO: "" }).CRAWLEE_AVAILABLE_MEMORY_RATIO, "0.9");
     });
 });
 
