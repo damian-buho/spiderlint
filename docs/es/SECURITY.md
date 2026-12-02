@@ -77,5 +77,7 @@ aplica a este proyecto):
 | [CVE-2026-123158](https://nvd.nist.gov/vuln/detail/CVE-2026-123158) | not affected on Ubuntu, sshd on musl without PAM only (ubuntu.com/security/CVE-2026-123158) |
 | [GHSA-c2c7-rcm5-vvqj](https://github.com/advisories/GHSA-c2c7-rcm5-vvqj) | transitive picomatch dep of a pinned upstream npm release; fixable only upstream |
 | [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) | blocked by upstream; picomatch ships no fixed release yet |
+| [KSV-0021](https://osv.dev/vulnerability/KSV-0021) | by design, generated charts run in group 0 so b19 images start under any uid |
+| [KSV-0116](https://osv.dev/vulnerability/KSV-0116) | by design, generated charts run in group 0 so b19 images start under any uid |
 
 <!-- textlint-enable -->
