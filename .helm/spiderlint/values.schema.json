@@ -3,6 +3,88 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "properties": {
     "projectfile": {
+      "properties": {
+        "needs": {
+          "properties": {
+            "queue": {
+              "properties": {
+                "address": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "address"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "queue"
+          ],
+          "type": "object"
+        },
+        "routes": {
+          "properties": {
+            "web": {
+              "properties": {
+                "hostnames": {
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "parentRefs": {
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "parentRefs",
+                "hostnames"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "web"
+          ],
+          "type": "object"
+        },
+        "secret": {
+          "anyOf": [
+            {
+              "properties": {
+                "existing": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "existing"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "data": {
+                  "required": [
+                    "o9s.vlky.password"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "data"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "secret",
+        "needs",
+        "routes"
+      ],
       "type": "object"
     }
   },

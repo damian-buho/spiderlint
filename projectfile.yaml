@@ -159,6 +159,62 @@ org:
         executable: bin/spiderlint.js
         operating-system: [linux, darwin]
         subcommands: [audit, crawl, lint, show-report, show-facts, export-facts, list-groups, list-rules, list-presets, explain-rule, rules, rulesets, show-cache, purge-cache, warm-cache]
+      spiderlint:
+        kind: service
+        ports:
+          - port: 8080
+            name: http
+            protocol: tcp
+            speaks: http
+        settings:
+          queue-host:
+            env: SPIDERLINT_TEST_VALKEY
+          queue-password:
+            env: O9S_VLKY_PASSWORD
+            secret: true
+    deploy:
+      default:
+        server:
+          runs: spiderlint
+          shape: scalable
+          size: medium
+          env:
+            SPIDERLINT_MODE: all
+          keeps:
+            browsers:
+              at: /app/.cache/ms-playwright
+              worth: rebuildable
+          offers:
+            web:
+              port: http
+              to: everyone
+              at: ${domain}
+          needs:
+            queue:
+              is: key-value-cache
+              speaks: resp
+              fills: {host: queue-host, password: queue-password}
+            targets: internet
+      ci:
+        server:
+          env:
+            SPIDERLINT_MODE: cli
+      dev:
+        server:
+          env:
+            APP_ENV: development
+            SPIDERLINT_SERVER_CONFIG: /etc/spiderlint/server.yaml
+    bridge:
+      compose:
+        dev:
+          volumes:
+            - /etc/localtime:/etc/localtime:ro
+            - ./config/server.yaml:/etc/spiderlint/server.yaml:ro
+            - ./page:/etc/spiderlint/page:ro
+            - ../src:/app/src:ro
+            - ../locales:/app/locales:ro
+            - ../presets:/app/presets:ro
+            - ../.container/user/entrypoint.d/5000-start.sh:/entrypoint.d/5000-start.sh:ro
     build:
       args:
         B19_NODE_SERIES: 26

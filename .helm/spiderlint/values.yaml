@@ -7,28 +7,78 @@
 # pf-cli-managed: yes
 
 projectfile:
-  component: spiderlint
+  # unit name ← org.projectfile.deploy.default
+  component: server
   image:
+    # primary ref of org.projectfile.sinks
     repository: docker.io/damianbuho/spiderlint
+    # identity.version
     tag: 0.154.0
     digest: ""
-  shape: singleton
-  size: small
+  # org.projectfile.deploy.default.server.shape
+  shape: scalable
+  # org.projectfile.deploy.default.server.size
+  size: medium
+  ports:
+    # org.projectfile.artifacts.spiderlint.ports, offered by org.projectfile.deploy.default.server.offers.web, to everyone
+    - name: http
+      port: 8080
+      protocol: TCP
+      speaks: http
+  env:
+    # org.projectfile.deploy.default.server.env.SPIDERLINT_MODE
+    - name: SPIDERLINT_MODE
+      value: all
+  needs:
+    # org.projectfile.deploy.default.server.needs.queue
+    queue:
+      is: key-value-cache
+      speaks: resp
+      address: ""
+      fills:
+        host: SPIDERLINT_TEST_VALKEY
+  secret:
+    required:
+      # org.projectfile.artifacts.spiderlint.settings.queue-password
+      - o9s.vlky.password
   scratch:
+    # a quarter of the memory, size medium
     - name: tmp
       path: /tmp
-      sizeLimit: 256Mi
+      sizeLimit: 512Mi
+    # an eighth of the memory, size medium
     - name: b19
       path: /run/b19
-      sizeLimit: 128Mi
+      sizeLimit: 256Mi
+  persistence:
+    # org.projectfile.deploy.default.server.keeps.browsers
+    browsers:
+      path: /app/.cache/ms-playwright
+      worth: rebuildable
   probes:
+    # org.projectfile.health.readiness
     readiness:
       - readycheck.d
+    # org.projectfile.health.liveness
     liveness:
       - livecheck.d
   test:
+    # org.projectfile.health.answers
     command:
       - bash
       - -c
       - '[ "$PF_TEST_PROTOCOL" != TCP ] || exec 3<>"/dev/tcp/$PF_TEST_HOST/$PF_TEST_PORT"'
+  # org.projectfile.health.stop-timeout plus 10s
   terminationGracePeriodSeconds: 30
+  routes:
+    # org.projectfile.deploy.default.server.offers.web, to everyone at ${domain}
+    web:
+      port: http
+  networkPolicy:
+    # org.projectfile.deploy.default.server.needs.targets
+    internet: true
+    ingress:
+      - from:
+          - namespaceSelector: {}
+        ports:
+          - port: http
