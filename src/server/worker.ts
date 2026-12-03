@@ -115,18 +115,28 @@ export async function keptPartial(job: ScanJob, cwd: string, last: string): Prom
     }
 }
 
+// SIGKILL to the runner's whole process group, so a browser it started dies with it; a group already gone is no error.
+export function killGroup(child: ChildProcess, why: string): void {
+    try {
+        process.kill(-(child.pid as number), "SIGKILL");
+        log.debug({ pid: child.pid, why }, "runner process group killed");
+    } catch (error) {
+        log.debug({ pid: child.pid, why, error: String(error) }, "runner process group already gone");
+    }
+}
+
 // One scan in a runner child under a temporary working directory, its progress relayed at most once per second.
 async function runScan(job: ScanJob, redis: Redis, server: ServerSettings): Promise<ScanResult> {
     const { url, settings, scanTimeout, deny, via, "content-signals": signals } = job.data;
     const previewBy = server.previews && !job.data.hidden ? Date.now() + (scanTimeout - PREVIEW_MARGIN_S) * 1000 : undefined;
     const cwd = await mkdtemp(path.join(tmpdir(), "spiderlint-scan-"));
-    const child = spawn(process.execPath, ["--experimental-strip-types", RUNNER], { cwd, stdio: ["pipe", "pipe", "pipe", "pipe"], env: runnerEnvironment() });
+    const child = spawn(process.execPath, ["--experimental-strip-types", RUNNER], { cwd, stdio: ["pipe", "pipe", "pipe", "pipe"], env: runnerEnvironment(), detached: true });
     running.add(child);
     log.info({ job: job.id, url, pid: child.pid, scanTimeout }, "scan started");
     let isTimedOut = false;
     const timer = setTimeout(() => {
         isTimedOut = true;
-        child.kill("SIGKILL");
+        killGroup(child, "scan timeout");
     }, scanTimeout * 1000);
     const chunks: Buffer[] = [];
     let size = 0;
@@ -155,6 +165,7 @@ async function runScan(job: ScanJob, redis: Redis, server: ServerSettings): Prom
     child.stdin?.end(JSON.stringify({ url, settings, deny, via, "content-signals": signals, crawlDeadline: Math.floor(scanTimeout * CRAWL_SHARE), analysisDeadline: Math.floor(scanTimeout * ANALYSIS_SHARE), previewBy, trace: traceCarrier() }));
     const [code, signal] = await new Promise<[number | null, NodeJS.Signals | null]>((resolve) => child.once("close", (exitCode, exitSignal) => resolve([exitCode, exitSignal])));
     clearTimeout(timer);
+    killGroup(child, "runner exited");
     if (progress.held) store(progress.held);
     running.delete(child);
     if (code === 0 && previewBy) await storePreview(redis, job, cwd, server.retention);
@@ -202,7 +213,7 @@ export function startWorker(redis: Redis, concurrency: number, retention: number
     return {
         async close() {
             log.info({ running: running.size }, "worker stopping");
-            for (const child of running) child.kill("SIGKILL");
+            for (const child of running) killGroup(child, "worker stopping");
             await worker.close(true);
         },
     };

@@ -5,7 +5,9 @@
 import { after, before, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -24,7 +26,8 @@ import { addRanges } from "../src/server/providers.ts";
 import { connect, jobId, PARTIAL_FILE, repeatKey, scanQueue, type ScanJob } from "../src/server/queue.ts";
 import { census, tick } from "../src/server/examples.ts";
 import { hostSuffix, settingsOf } from "../src/server/settings.ts";
-import { keptPartial, runnerEnvironment, startWorker } from "../src/server/worker.ts";
+import { keptPartial, killGroup, runnerEnvironment, startWorker } from "../src/server/worker.ts";
+import { isAlive, pollFor } from "./fixtures/poll.ts";
 import { serveFixture, type Fixture } from "./fixtures/server.ts";
 
 const SETTINGS = settingsOf({
@@ -1041,6 +1044,17 @@ describe("a scan killed at its timeout", () => {
     it("keeps the partial report when no progress line came", async () => {
         const kept = await keptPartial(job, cwd, "");
         assert.equal(kept?.summary.incomplete, "hard-timeout");
+    });
+
+    it("kills the runner’s whole process group, a grandchild it started included", async () => {
+        const marker = path.join(cwd, "grandchild.pid");
+        const script = `const g = require("node:child_process").spawn(process.execPath, ["--eval", "setTimeout(() => {}, 600000)"], { stdio: "ignore" }); require("node:fs").writeFileSync(${JSON.stringify(marker)}, String(g.pid)); setTimeout(() => {}, 600000);`;
+        const runner = spawn(process.execPath, ["--eval", script], { detached: true, stdio: "ignore" });
+        const grandchild = await pollFor(async () => (existsSync(marker) ? Number(await readFile(marker, "utf8")) || undefined : undefined), "the grandchild’s PID");
+        killGroup(runner, "test");
+        await pollFor(() => (isAlive(grandchild) ? undefined : true), `grandchild ${grandchild} exiting`);
+        await pollFor(() => (isAlive(runner.pid as number) ? undefined : true), `runner ${runner.pid} exiting`);
+        assert.doesNotThrow(() => killGroup(runner, "test"), "a group already gone is no error");
     });
 });
 
