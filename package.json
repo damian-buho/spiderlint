@@ -65,7 +65,7 @@
     "htmlhint": "1.9.2",
     "htmlparser2": "12.0.0",
     "http-cache-semantics": "4.3.0",
-    "ioredis": "6.1.0",
+    "ioredis": "6.1.1",
     "lighthouse": "13.7.0",
     "lightningcss": "1.33.0",
     "log-update": "8.0.0",
