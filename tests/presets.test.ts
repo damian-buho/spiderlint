@@ -184,6 +184,7 @@ const FAILS: Record<string, Patch[]> = {
     "html/viewport/invalid": [{ meta: { viewport: "width=device-width, initial-scale=1, shrink-to-fit=no" } }, { meta: { viewport: "width=device-width, viewport-fit=full" } }, { meta: { viewport: "width=device-width, initial-scale" } }],
     "html/og-image/invalid": [{ html: { property: { "og:image": "https://" } } }, { html: { property: { "og:image": "/og.png" } } }],
     "html/og-url/invalid": [{ html: { property: { "og:url": "https://site test/posts/" } } }],
+    "html/twitter-card/redundant": [{ html: { "twitter-duplicates": ["twitter:title", "twitter:image"] } }],
     "html/og-type/invalid": [{ html: { property: { "og:type": "blog" } } }, { html: { property: { "og:type": "" } } }],
     "html/theme-color-dark/missing": [
         { html: { metas: [{ name: "theme-color", content: "#000" }] } },
@@ -424,6 +425,7 @@ const PASSES: Record<string, Patch[]> = {
         },
     ],
     "html/og-image/invalid": [{ html: { property: {} } }, { html: { property: { "og:image": "https://site.test/og.png" } } }],
+    "html/twitter-card/redundant": [{ html: { property: {} } }],
     "html/og-type/invalid": [{ html: { property: {} } }, { html: { property: { "og:type": "music.song" } } }, { html: { property: { "og:type": "fb:app" } } }],
     "http/use-as-dictionary-match/invalid": [{ headers: { "use-as-dictionary": 'match="/app-*.js", id="v1"' } }],
     "http/tdm-reservation/invalid": [{ headers: { "tdm-reservation": "1" } }],

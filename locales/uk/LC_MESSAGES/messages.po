@@ -747,6 +747,9 @@ msgstr "og:description має містити 50–200 символів"
 
 msgid "og:image should be an absolute http(s) URL"
 msgstr "og:image має бути абсолютним URL http(s)"
+msgid "twitter:* tags repeat their og:* values"
+msgstr "теги twitter:* повторюють свої значення og:*"
+
 
 msgid "og:title should be 10–90 characters"
 msgstr "og:title має містити 10–90 символів"
@@ -4989,6 +4992,12 @@ msgstr "og:image не є абсолютною URL http(s)"
 
 msgid "Social networks and chat apps cannot fetch a relative or malformed image address, so the shared link shows no picture. Only pages that set og:image are checked."
 msgstr "Соцмережі та месенджери не можуть отримати відносну чи хибно сформовану адресу зображення, тож поширене посилання не показує картинки. Перевіряються лише сторінки, що задають og:image."
+msgid "Twitter card tags only repeat Open Graph"
+msgstr "Теги Twitter card лише повторюють Open Graph"
+
+msgid "X reads og:title, og:description and og:image when the matching twitter:* tag is absent, so a twitter:* tag with the same value adds bytes to every page and a second place to keep in sync. twitter:card is never flagged, as Open Graph has no equivalent."
+msgstr "X читає og:title, og:description та og:image, коли відповідного тега twitter:* немає, тож тег twitter:* з тим самим значенням додає байти до кожної сторінки та ще одне місце, яке треба синхронізувати. twitter:card ніколи не позначається, бо в Open Graph немає еквівалента."
+
 
 msgid "The page has no og:type"
 msgstr "На сторінці немає og:type"

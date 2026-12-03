@@ -148,6 +148,20 @@ function mainWords($: CheerioAPI): number {
     return root.text().split(/\s+/).filter(Boolean).length;
 }
 
+// A tag value with its whitespace runs collapsed to one space.
+function collapsed(value: string | undefined): string | undefined {
+    return value?.replaceAll(/\s+/g, " ").trim();
+}
+
+// The `twitter:*` tags X would read from their `og:*` counterpart anyway: same value once whitespace is collapsed.
+export function twitterDuplicates(html: Pick<HtmlFacts, "meta" | "property">): Pick<HtmlFacts, "twitter-duplicates"> {
+    const duplicates = ["title", "description", "image"].filter((key) => {
+        const twitter = collapsed(html.meta[`twitter:${key}`] ?? html.property[`twitter:${key}`]);
+        return twitter !== undefined && twitter === collapsed(html.property[`og:${key}`]);
+    });
+    return duplicates.length > 0 ? { "twitter-duplicates": duplicates.map((key) => `twitter:${key}`) } : {};
+}
+
 // Static HTML facts from the parsed document and its source; the http fetch mode is enough.
 export function extractHtml($: CheerioAPI, body: string, page: URL, scope: Scope): HtmlFacts {
     const anchors = hrefs($, "a[href]", page).map((url) => url.href);

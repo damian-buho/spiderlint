@@ -377,6 +377,17 @@ rules:
     rationale: "Social networks and chat apps cannot fetch a relative or malformed image address, so the shared link shows no picture. Only pages that set og:image are checked."
     docs: https://ogp.me/#metadata
     fix: "Make og:image an absolute URL."
+  html/twitter-card/redundant:
+    fact: html.twitter-duplicates
+    expect: {maxItems: 0}
+    when: {html.twitter-duplicates: {type: array}}
+    severity: info
+    score: 1.4
+    message: "twitter:* tags repeat their og:* values"
+    title: "Twitter card tags only repeat Open Graph"
+    rationale: "X reads og:title, og:description and og:image when the matching twitter:* tag is absent, so a twitter:* tag with the same value adds bytes to every page and a second place to keep in sync. twitter:card is never flagged, as Open Graph has no equivalent."
+    docs: https://developer.x.com/en/docs/x-for-websites/cards/guides/getting-started
+    fix: "Remove the twitter:title, twitter:description or twitter:image tags that equal their og:* counterparts; keep twitter:card."
   html/og-type/missing:
     fact: html.property.og:type
     expect: {type: string}

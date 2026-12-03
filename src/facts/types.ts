@@ -224,6 +224,8 @@ export interface HtmlFacts {
     // Author and publication date, resolved from JSON-LD then the head on every lint.
     author?: string;
     published?: string;
+    // `twitter:title`, `twitter:description` or `twitter:image` repeating its `og:*` value, derived on every lint; absent when none does.
+    "twitter-duplicates"?: string[];
     // Served declarations a script changed or dropped once the page rendered, browser mode only.
     rewritten?: Rewritten[];
 }

@@ -224,6 +224,7 @@ html:     { lang, dir, charset: { declared, offset }, title, h1: [], h2: [], can
             inputs: [{ type, autocomplete, inputmode }],               # type lowercased, `text` when unset
             jsonld: [],                                              # parsed blocks; an unparsable one is { "@error": message }
             detected: { title: { language, confidence, reliable }, description: { … } },   # derived on a lint that reads it
+            twitter-duplicates: [twitter:title],                    # twitter:title|description|image equal to its og:* value; derived on every lint
             author, published,                                       # derived on every lint, as Mastodon previews: JSON-LD author/datePublished, then article:author, meta author, og:author / article:published_time
             text,                                                  # visible words in `<main>`, else `<body>`
             rewritten: [{ tag, served: [], rendered: [] }],           # browser mode: served declarations a script changed

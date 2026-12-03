@@ -747,6 +747,9 @@ msgstr "og:description debe tener entre 50 y 200 caracteres"
 
 msgid "og:image should be an absolute http(s) URL"
 msgstr "og:image debe ser una URL http(s) absoluta"
+msgid "twitter:* tags repeat their og:* values"
+msgstr "las etiquetas twitter:* repiten sus valores og:*"
+
 
 msgid "og:title should be 10–90 characters"
 msgstr "og:title debe tener entre 10 y 90 caracteres"
@@ -4989,6 +4992,12 @@ msgstr "La og:image no es una URL http(s) absoluta"
 
 msgid "Social networks and chat apps cannot fetch a relative or malformed image address, so the shared link shows no picture. Only pages that set og:image are checked."
 msgstr "Las redes sociales y apps de chat no pueden obtener una dirección de imagen relativa o mal formada, así que el enlace compartido no muestra imagen. Solo se revisan las páginas que definen og:image."
+msgid "Twitter card tags only repeat Open Graph"
+msgstr "Las etiquetas de Twitter card solo repiten Open Graph"
+
+msgid "X reads og:title, og:description and og:image when the matching twitter:* tag is absent, so a twitter:* tag with the same value adds bytes to every page and a second place to keep in sync. twitter:card is never flagged, as Open Graph has no equivalent."
+msgstr "X lee og:title, og:description y og:image cuando falta la etiqueta twitter:* correspondiente, así que una etiqueta twitter:* con el mismo valor añade bytes a cada página y un segundo lugar que mantener sincronizado. twitter:card nunca se señala, ya que Open Graph no tiene equivalente."
+
 
 msgid "The page has no og:type"
 msgstr "La página no tiene og:type"
