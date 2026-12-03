@@ -4,7 +4,8 @@
 
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { Answer } from "dns-packet";
@@ -15,6 +16,7 @@ import sshfp, { fingerprint, parseKeyscan } from "../src/plugins/sshfp.ts";
 import { compileRulesets } from "../src/rules/rulesets.ts";
 import { runRules } from "../src/rules/run.ts";
 import { serveDns, type DnsFixture } from "./fixtures/dns.ts";
+import { isAlive, pollFor } from "./fixtures/poll.ts";
 
 // RFC 7479 §3: an Ed25519 key in OpenSSH form and its SHA-256 SSHFP record.
 const RFC_7479_KEY = "AAAAC3NzaC1lZDI1NTE5AAAAIGPKSUTyz1HwHReFVvD5obVsALAgJRNarH4TRpNePnAS";
@@ -25,10 +27,11 @@ const SERVING = 2201;
 const STALLED = 2202;
 const CLOSED = 2203;
 
-// An ssh-keyscan stand-in printing the RFC 7479 key on SERVING, hanging on STALLED, and exiting 1 silently elsewhere.
+// An ssh-keyscan stand-in printing the RFC 7479 key on SERVING, hanging on STALLED with its PID in `stalled.pid`, and exiting 1 silently elsewhere.
 const FAKE = String.raw`#!/usr/bin/env node
 const port = Number(process.argv[process.argv.indexOf("-p") + 1]);
-if (port === ${STALLED}) setTimeout(() => {}, 60_000);
+if (port === ${STALLED}) require("node:fs").writeFileSync(require("node:path").join(require("node:path").dirname(process.argv[1]), "stalled.pid"), String(process.pid));
+if (port === ${STALLED}) setTimeout(() => {}, 600_000);
 else if (port === ${SERVING}) process.stdout.write("127.0.0.1 ssh-ed25519 ${RFC_7479_KEY}\n");
 else process.exitCode = 1;
 `;
@@ -117,9 +120,13 @@ describe("sshfp plugin", () => {
     });
 
     it("abandons a port that accepts and never speaks", async () => {
-        const started = Date.now();
-        assert.equal(await extract("match.fixture", client, STALLED, AbortSignal.timeout(500)), undefined);
-        assert.ok(Date.now() - started < 5000);
+        const controller = new AbortController();
+        const pending = extract("match.fixture", client, STALLED, controller.signal);
+        const marker = path.join(directory, "stalled.pid");
+        const pid = await pollFor(async () => (existsSync(marker) ? Number(await readFile(marker, "utf8")) || undefined : undefined), "the stalled ssh-keyscan’s PID");
+        controller.abort();
+        assert.equal(await pending, undefined);
+        await pollFor(() => (isAlive(pid) ? undefined : true), `ssh-keyscan ${pid} exiting`);
     });
 
     it("skips the check when ssh-keyscan is not installed", async () => {
