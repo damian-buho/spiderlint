@@ -75,9 +75,9 @@ export function impact(finding: Finding, total: number): number {
 export const SORTS = ["severity", "impact"] as const;
 export type Sort = (typeof SORTS)[number];
 
-// Orders findings from the most to the least urgent: level first unless sorting by impact, then score times pages touched; equal on both is a tie.
+// Orders findings from the most to the least urgent: level, then score, unless sorting by impact, then score times pages touched; equal on all is a tie.
 export function urgency(total: number, sort: Sort = "severity"): (a: Finding, b: Finding) => number {
-    return (a, b) => (sort === "severity" ? LEVELS.indexOf(a.severity) - LEVELS.indexOf(b.severity) : 0) || impact(b, total) - impact(a, total);
+    return (a, b) => (sort === "severity" ? LEVELS.indexOf(a.severity) - LEVELS.indexOf(b.severity) || scoreOf(b) - scoreOf(a) : 0) || impact(b, total) - impact(a, total);
 }
 
 // The same order, a tie broken by rule then URL.

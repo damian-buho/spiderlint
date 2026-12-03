@@ -161,6 +161,20 @@ describe("urgency", () => {
         );
     });
 
+    it("ranks a higher score first within a level, whatever the pages, unless sorting by impact", () => {
+        const sharp = finding({ rule: "b/sharp", severity: "warning", score: 5.9, occurrences: 3 });
+        const wide = finding({ rule: "a/wide", severity: "warning", scope: "site", score: 3.8 });
+        const close = finding({ rule: "c/close", severity: "warning", score: 5.8, occurrences: 1000 });
+        assert.deepEqual(
+            [wide, close, sharp].toSorted(byUrgency(100)).map((one) => one.rule),
+            ["b/sharp", "c/close", "a/wide"],
+        );
+        assert.deepEqual(
+            [sharp, wide, close].toSorted(byUrgency(100, "impact")).map((one) => one.rule),
+            ["c/close", "a/wide", "b/sharp"],
+        );
+    });
+
     it("ranks 1000 warnings above 100 of the same score", () => {
         const most = finding({ rule: "b/most", score: 5, occurrences: 1000 });
         const fewer = finding({ rule: "a/fewer", score: 5, occurrences: 100 });

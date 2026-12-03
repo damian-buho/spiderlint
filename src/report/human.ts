@@ -163,7 +163,7 @@ function explanation(guide: RuleGuide | undefined, finding: Finding, paint: Pain
     return [...fixes, page ? paint("dim", `${DETAIL}docs ${page}`) : "", guide?.docs ? paint("dim", `${DETAIL}ref  ${guide.docs}`) : ""].filter(Boolean);
 }
 
-// Findings by level then impact (score times pages touched), or by impact alone with `sort`, then rule then URL, bundled, each followed by its explanation when `guides` is given.
+// Findings by level, then score, then impact (score times pages touched), or by impact alone with `sort`, then rule then URL, bundled, each followed by its explanation when `guides` is given.
 function listed(findings: Finding[], origin: string, paint: Paint, limit: number, total: number, sort: Sort, guides?: Report["rules"], lang?: string): string[] {
     findings.sort(byUrgency(total, sort));
     return bundle(findings, true).flatMap((same) => {

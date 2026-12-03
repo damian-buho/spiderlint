@@ -99,7 +99,7 @@ export interface SiteExtractor {
     extract(subject: string, context: SiteContext): Promise<unknown>;
 }
 
-// A report as text; `isFull` when folding is off, `lang` the reader’s language when a formatter translates, `isHintListed` to list hints a formatter collapses, `isExplained` to print each finding’s fix, `sort` to order findings by level then impact or by impact alone.
+// A report as text; `isFull` when folding is off, `lang` the reader’s language when a formatter translates, `isHintListed` to list hints a formatter collapses, `isExplained` to print each finding’s fix, `sort` to order findings by level, then score, then impact or by impact alone.
 export type Formatter = (report: Report, paint: Paint, isFull: boolean, lang?: string, isHintListed?: boolean, isExplained?: boolean, isStats?: boolean, sort?: Sort) => string;
 
 // URLs for the frontier, read from what follows `<id>:` in `sources`.
