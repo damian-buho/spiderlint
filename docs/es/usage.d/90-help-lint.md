@@ -40,7 +40,7 @@ Report:
   --show-hints           list hints in human output, not only their count
   --explain              print each finding’s fix and docs in human output
   --stats                count, min, median, p95, max, total per numeric fact
-  --sort <order>         severity, then impact; or impact alone
+  --sort <order>         severity, then score, then impact; or impact alone
                          (default: severity)
   --output <path>        write the report to path, - for stdout; with --format
                          agent, a directory of prompts

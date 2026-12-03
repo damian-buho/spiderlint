@@ -37,6 +37,8 @@ Crawl:
                             (env: SPIDERLINT_PROXY)
   --via <host>              instance a web scan names in its user agent
                             (env: SPIDERLINT_VIA)
+  --from <email>            contact address every request sends as From
+                            (env: SPIDERLINT_FROM)
   --max-pages <n>           page limit, 0 for none
                             (default: 0, env: SPIDERLINT_MAX_PAGES)
   --max-depth <n>           link depth limit, 0 for none
@@ -94,7 +96,7 @@ Report:
   --show-hints              list hints in human output, not only their count
   --explain                 print each finding’s fix and docs in human output
   --stats                   count, min, median, p95, max, total per numeric fact
-  --sort <order>            severity, then impact; or impact alone
+  --sort <order>            severity, then score, then impact; or impact alone
                             (default: severity)
   --output <path>           write the report to path, - for stdout; with
                             --format agent, a directory of prompts
