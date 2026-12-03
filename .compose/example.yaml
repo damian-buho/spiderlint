@@ -7,20 +7,104 @@
 # pf-cli-managed: yes
 
 services:
-  spiderlint:
+  server:
+    # primary ref of org.projectfile.sinks
     image: docker.io/damianbuho/spiderlint:latest
+    # shape scalable ← org.projectfile.deploy.default.server.shape
     restart: "unless-stopped"
+    # secure default; org.projectfile.bridge.compose.example.read-only: false disables
     read_only: true
+    # secure default
     cap_drop: [ALL]
+    # secure default
     security_opt: [no-new-privileges:true]
     tmpfs:
-      - /tmp:size=256m
-      - /run/b19:size=128m
+      # a quarter of the memory, size medium ← org.projectfile.deploy.default.server.size
+      - /tmp:size=512m
+      # an eighth of the memory, size medium ← org.projectfile.deploy.default.server.size
+      - /run/b19:size=256m
     deploy:
       resources:
         limits:
-          cpus: "1.0"
-          memory: 1g
+          # size medium ← org.projectfile.deploy.default.server.size
+          cpus: "2.0"
+          # size medium ← org.projectfile.deploy.default.server.size
+          memory: 2g
     healthcheck:
+      # org.projectfile.health.combined
       test: ["CMD", "healthcheck.d"]
+    # org.projectfile.health.stop-timeout plus 10s
     stop_grace_period: 30s
+    depends_on:
+      # org.projectfile.deploy.default.server.needs.queue
+      valkey:
+        condition: service_healthy
+    environment:
+      # org.projectfile.artifacts.spiderlint.settings.queue-host, filled by org.projectfile.deploy.default.server.needs.queue
+      SPIDERLINT_TEST_VALKEY: "valkey"
+      # org.projectfile.deploy.default.server.env.SPIDERLINT_MODE
+      SPIDERLINT_MODE: "all"
+    secrets:
+      # org.projectfile.artifacts.spiderlint.settings.queue-password, shared by org.projectfile.deploy.default.server.needs.queue
+      - o9s.vlky.password
+    volumes:
+      # org.projectfile.deploy.default.server.keeps.browsers
+      - server-browsers:/app/.cache/ms-playwright
+    labels:
+      # org.projectfile.deploy.default.server.offers.web, to everyone
+      traefik.enable: "true"
+      # org.projectfile.deploy.default.server.offers.web, to everyone
+      traefik.http.routers.server-web.rule: "Host(`${DOMAIN:?DOMAIN is required}`)"
+      # org.projectfile.deploy.default.server.offers.web, to everyone
+      traefik.http.routers.server-web.entrypoints: "websecure"
+      # org.projectfile.deploy.default.server.offers.web, to everyone
+      traefik.http.routers.server-web.tls: "true"
+      # org.projectfile.deploy.default.server.offers.web, to everyone
+      traefik.http.routers.server-web.service: "server-web"
+      # org.projectfile.deploy.default.server.offers.web, to everyone
+      traefik.http.services.server-web.loadbalancer.server.port: "8080"
+  valkey:
+    # me.dbuho.o9s/valkey ← org.projectfile.bridge.compose.example.providers.resp
+    image: ${O9S_VALKEY_IMAGE}
+    # shape singleton ← org.projectfile.images.O9S_VALKEY_IMAGE.unit.shape
+    restart: "unless-stopped"
+    # secure default
+    read_only: true
+    # secure default
+    cap_drop: [ALL]
+    # secure default
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      # a quarter of the memory, size tiny ← org.projectfile.images.O9S_VALKEY_IMAGE.unit.size
+      - /tmp:size=128m
+      # an eighth of the memory, size tiny ← org.projectfile.images.O9S_VALKEY_IMAGE.unit.size
+      - /run/b19:size=64m
+    deploy:
+      resources:
+        limits:
+          # size tiny ← org.projectfile.images.O9S_VALKEY_IMAGE.unit.size
+          cpus: "0.5"
+          # size tiny ← org.projectfile.images.O9S_VALKEY_IMAGE.unit.size
+          memory: 512m
+    secrets:
+      # org.projectfile.images.O9S_VALKEY_IMAGE.artifact.settings.password
+      - o9s.vlky.password
+    volumes:
+      # org.projectfile.images.O9S_VALKEY_IMAGE.unit.keeps.data
+      - valkey-data:/app/.cache
+volumes:
+  # org.projectfile.deploy.default.server.keeps.browsers
+  server-browsers:
+    labels:
+      # org.projectfile.deploy.default.server.keeps.browsers
+      org.projectfile.deploy.worth: "rebuildable"
+  # org.projectfile.images.O9S_VALKEY_IMAGE.unit.keeps.data
+  valkey-data:
+    labels:
+      # org.projectfile.images.O9S_VALKEY_IMAGE.unit.keeps.data
+      org.projectfile.deploy.worth: "rebuildable"
+secrets:
+  # org.projectfile.artifacts.spiderlint.settings.queue-password, shared by org.projectfile.deploy.default.server.needs.queue
+  o9s.vlky.password:
+    # written by m6e secrets-provision
+    file: ../.secrets/o9s/vlky/password
