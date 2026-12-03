@@ -5,6 +5,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { agentHeaders, browserAgent, browserContext, chromeMajorOf, clientHints, normalizeVia, setFrom, setVia, userAgent, USER_AGENT, VERSION } from "../src/agent.ts";
+import { environmentSettings } from "../src/config/environment.ts";
 import { ConfigError, fromOf } from "../src/config/index.ts";
 
 const CHROME = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36";
@@ -57,6 +58,8 @@ describe("user agent", () => {
     it("takes a bare mailbox as From and refuses anything that could split a header", () => {
         assert.equal(fromOf("--from", " webmaster@example.com "), "webmaster@example.com");
         assert.equal(fromOf("--from", ""), "");
+        assert.deepEqual(environmentSettings({ SPIDERLINT_FROM: "webmaster@example.com" }), { from: "webmaster@example.com" });
+        assert.throws(() => environmentSettings({ SPIDERLINT_FROM: "webmaster" }), /SPIDERLINT_FROM: invalid value webmaster/);
         for (const bad of ["webmaster", "webmaster@example", "a@b.c\r\nX-Injected: 1", "Web Master <webmaster@example.com>", "a@b.c, d@e.f"]) assert.throws(() => fromOf("--from", bad), ConfigError, bad);
     });
 
