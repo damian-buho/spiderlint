@@ -164,8 +164,6 @@ org:
         B19_NODE_SERIES: 26
         PF_CLI_IMAGE: ""
     ci:
-      env:
-        O9S_VALKEY_IMAGE: ""
       secrets:
         o9s.vlky.password:
           docker:
