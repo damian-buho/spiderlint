@@ -178,7 +178,7 @@ export async function dropExample(redis: Redis, host: string): Promise<string | 
     return id;
 }
 
-// The latest reports, newest first and at most `limit`; an entry whose scan expired is dropped, and a Redis that fails reads as none.
+// The latest reports, newest first and at most `limit`; an entry whose scan expired is dropped, one a bot wall stopped is skipped, and a Redis that fails reads as none.
 export async function recentReports(redis: Redis, limit: number): Promise<Recent[]> {
     if (limit <= 0) return [];
     try {
@@ -186,8 +186,10 @@ export async function recentReports(redis: Redis, limit: number): Promise<Recent
         const raw = hosts.length > 0 ? await redis.mget(hosts.map((host) => `${RECENT}:${host}`)) : [];
         const gone = hosts.filter((_host, index) => !raw.at(index));
         if (gone.length > 0) await redis.zrem(RECENT, ...gone);
-        log.debug({ hosts: hosts.length, gone: gone.length, limit }, "latest reports read");
-        return raw.flatMap((entry) => (entry ? [JSON.parse(entry) as Recent] : []));
+        const entries = raw.flatMap((entry) => (entry ? [JSON.parse(entry) as Recent] : []));
+        const shown = entries.filter((entry) => !entry.walled);
+        log.debug({ hosts: hosts.length, gone: gone.length, walled: entries.length - shown.length, limit }, "latest reports read");
+        return shown;
     } catch (error) {
         log.warn({ limit, error: String(error) }, "latest reports not read");
         return [];

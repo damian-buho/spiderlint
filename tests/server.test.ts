@@ -264,6 +264,16 @@ describe("server pages without Redis", () => {
         assert.deepEqual(dropped, ["a.test"]);
     });
 
+    it("leaves a scan a bot wall stopped off the latest reports", async () => {
+        const clean = JSON.stringify({ id: "c.test-20261014T171505Z-3f9c1a7e2b4d", host: "c.test", grade: "B", title: "Clean", finished: Date.UTC(2026, 9, 14, 17, 15, 5) });
+        const walled = JSON.stringify({ id: "w.test-20261014T171505Z-3f9c1a7e2b4d", host: "w.test", grade: "F", title: "Just a moment…", walled: "cloudflare", finished: Date.UTC(2026, 9, 14, 17, 15, 6) });
+        const redis = { zrevrange: async () => ["w.test", "c.test"], mget: async () => [walled, clean] };
+        const response = await api({} as Queue, redis as unknown as Redis, () => SETTINGS).request("/");
+        const html = await response.text();
+        assert.ok(html.includes("c.test"), html);
+        assert.ok(!html.includes("w.test") && !html.includes("Just a moment"), "walled entry left out");
+    });
+
     it("lists no reports when the setting is zero, nothing is stored or Redis fails", async () => {
         const asked: string[] = [];
         const redis = {
