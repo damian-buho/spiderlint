@@ -13,7 +13,7 @@ import { OfflineMiss, parseDuration, siteDirectory, userCacheDirectory, type Cac
 import { PURGEABLE, purgeCache } from "./cache/purge.ts";
 import { cacheStatus } from "./cache/status.ts";
 import { audit, crawl, factsStore, lintStore, loadPlugins, reportStore, warmCache, type Report } from "./index.ts";
-import { ConfigError, PROFILES, ROLES, layered, originOf, proxyOf, seedOf, type Config, type FailOn } from "./config/index.ts";
+import { ConfigError, fromOf, PROFILES, ROLES, layered, originOf, proxyOf, seedOf, type Config, type FailOn } from "./config/index.ts";
 import { BROWSERS, environmentSettings, FETCH_MODES, parseFailOn, parseInteger, pick, SCOPES } from "./config/environment.ts";
 import { loadSettings, type Settings } from "./config/policy.ts";
 import { parseResolver } from "./crawl/dns.ts";
@@ -114,6 +114,7 @@ function crawlOptions(): Option[] {
         flag("--profile <name>", "tor or i2p: local proxy, concurrency 4, timeout 240", undefined, "SPIDERLINT_PROFILE"),
         flag("--proxy <url>", "http, https or socks5h proxy for every request", undefined, "SPIDERLINT_PROXY"),
         flag("--via <host>", "instance a web scan names in its user agent", undefined, "SPIDERLINT_VIA"),
+        flag("--from <email>", "contact address every request sends as From", undefined, "SPIDERLINT_FROM"),
         flag("--max-pages <n>", "page limit, 0 for none", "0", "SPIDERLINT_MAX_PAGES"),
         flag("--max-depth <n>", "link depth limit, 0 for none", "0", "SPIDERLINT_MAX_DEPTH"),
         flag("--max-body-size <bytes>", "body size cap", "10000000", "SPIDERLINT_MAX_BODY_SIZE"),
@@ -515,6 +516,7 @@ function flagSettings(values: Record<string, unknown>): Settings {
         ...(values.profile !== undefined && { profile: pick("--profile", values.profile as string, Object.keys(PROFILES)) }),
         ...(values.proxy !== undefined && { proxy: proxyOf("--proxy", values.proxy as string) }),
         ...(values.via !== undefined && { via: normalizeVia(values.via as string) }),
+        ...(values.from !== undefined && { from: fromOf("--from", values.from as string) }),
         ...(values["max-pages"] !== undefined && { maxPages: parseInteger("--max-pages", values["max-pages"] as string) }),
         ...(values["max-depth"] !== undefined && { maxDepth: parseInteger("--max-depth", values["max-depth"] as string) }),
         ...(values["max-body-size"] !== undefined && { maxBodySize: parseInteger("--max-body-size", values["max-body-size"] as string) }),

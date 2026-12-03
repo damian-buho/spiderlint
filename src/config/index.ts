@@ -62,6 +62,8 @@ export interface Config {
     proxy: string;
     // Instance a web scan advertises in its user agent (`via <host>`); empty sends the bare token.
     via: string;
+    // Contact address every request sends as `From` (RFC 9110 §10.1.2); empty sends none.
+    from: string;
     maxPages: number;
     maxDepth: number;
     // Distinct external links probed; 0 is every one.
@@ -136,6 +138,7 @@ export function defaults(): Config {
         profile: "",
         proxy: "",
         via: "",
+        from: "",
         maxPages: 0,
         maxDepth: 0,
         maxLinks: 0,
@@ -202,6 +205,13 @@ export function proxyOf(name: string, raw: string): string {
     const isValid = raw === "" || ["http:", "https:", "socks:", "socks4:", "socks4a:", "socks5:", "socks5h:"].includes(url?.protocol ?? "");
     if (!isValid) throw new ConfigError(`${name}: invalid value ${raw} (expected an http, https, socks4, socks4a, socks5 or socks5h URL)`);
     return raw;
+}
+
+// A mailbox for the `From` header, or empty for none; anything else names `name` in the error.
+export function fromOf(name: string, raw: string): string {
+    const address = raw.trim();
+    if (address !== "" && !/^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/.test(address)) throw new ConfigError(`${name}: invalid value ${raw} (expected an email address such as webmaster@example.com)`);
+    return address;
 }
 
 // Applies every defined key of `patch` over `base`; undefined keys leave `base` untouched.

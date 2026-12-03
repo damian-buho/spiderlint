@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { createHash } from "node:crypto";
-import { setVia } from "./agent.ts";
+import { setFrom, setVia } from "./agent.ts";
 import { ConfigError, PROFILES, layered, type Config, type GroupConfig } from "./config/index.ts";
 import type { Stored } from "./cache/http.ts";
 import { ExtractorCache } from "./cache/extractors.ts";
@@ -694,6 +694,7 @@ export async function audit(overrides: Partial<Config>, options: StoreOptions = 
     const started = new Date();
     const config = layered([overrides]);
     setVia(config.via);
+    setFrom(config.from);
     await loadPlugins(config.plugins, config.pluginSettings);
     const { plan, lint, settle } = linter(config, started);
     await prepareLint(config);
@@ -716,6 +717,7 @@ export async function audit(overrides: Partial<Config>, options: StoreOptions = 
 export async function crawl(overrides: Partial<Config>, directory: string, isResumed = false, observer?: RunObserver): Promise<Facts[]> {
     const config = layered([overrides]);
     setVia(config.via);
+    setFrom(config.from);
     await loadPlugins(config.plugins, config.pluginSettings);
     const run = new Run(observer);
     return ended(run, async () =>
@@ -773,6 +775,7 @@ export async function factsStore(overrides: Partial<Config>, directory: string):
 export async function warmCache(overrides: Partial<Config>, directory: string): Promise<{ origins: number; sitemaps: number; urls: number }> {
     const config = layered([overrides]);
     setVia(config.via);
+    setFrom(config.from);
     const release = await lockStore(directory);
     const network = await openNetwork(config);
     try {

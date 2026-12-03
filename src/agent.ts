@@ -12,8 +12,8 @@ export const USER_AGENT = `spiderlint/${VERSION} (+https://kiota.ch/damian-buho/
 // Chromium major got-scraping currently impersonates; bump together with it.
 const CHROME_MAJOR = "147";
 
-// The instance a web scan runs on, from its request Host header; empty on the CLI.
-const SCAN = { via: "" };
+// The instance a web scan runs on, from its request Host header, and the contact address sent as `From`; both empty on the CLI by default.
+const SCAN = { via: "", from: "" };
 
 // The instance `setVia` keeps, without port, path, casing or brackets; garbage becomes empty.
 export function normalizeVia(raw = ""): string {
@@ -25,6 +25,16 @@ export function normalizeVia(raw = ""): string {
 // Remembers the instance web scans advertise; the CLI leaves it empty.
 export function setVia(raw?: string): void {
     SCAN.via = normalizeVia(raw);
+}
+
+// Remembers the address every request sends as `From`; empty sends none.
+export function setFrom(address = ""): void {
+    SCAN.from = address;
+}
+
+// The `From` header when an address is set, else nothing.
+export function contactHeaders(): Record<string, string> {
+    return SCAN.from ? { from: SCAN.from } : {};
 }
 
 // The tool token, with `; via <host>` on a web scan so the owner knows which instance knocked.
@@ -48,9 +58,10 @@ export function browserAgent(real: string, via: string = SCAN.via): string {
     return `${real} ${userAgent(via)}`;
 }
 
-// What a browser context sends: the real UA with the token appended, and matching Client Hints on Chromium.
+// What a browser context sends: the real UA with the token appended, matching Client Hints on Chromium, and `From` when set.
 export function browserContext(real: string, via: string = SCAN.via): { userAgent: string; extraHTTPHeaders?: Record<string, string> } {
-    return { userAgent: browserAgent(real, via), ...(chromeMajorOf(real) && { extraHTTPHeaders: clientHints(real) }) };
+    const extra = { ...(chromeMajorOf(real) && clientHints(real)), ...contactHeaders() };
+    return { userAgent: browserAgent(real, via), ...(Object.keys(extra).length > 0 && { extraHTTPHeaders: extra }) };
 }
 
 // A crawler’s own UA with the tool token appended, so a bot rule matches and the owner still knows who knocked.
@@ -58,7 +69,7 @@ export function botAgent(crawler: string, via: string = SCAN.via): string {
     return `${crawler} ${userAgent(via)}`;
 }
 
-// The headers every own-client request sends: the token with `via`, and the Client Hints.
+// The headers every own-client request sends: the token with `via`, the Client Hints, and `From` when set.
 export function agentHeaders(via: string = SCAN.via): Record<string, string> {
-    return { "user-agent": userAgent(via), ...clientHints() };
+    return { "user-agent": userAgent(via), ...clientHints(), ...contactHeaders() };
 }

@@ -6,7 +6,7 @@ import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
-import { agentHeaders, botAgent } from "../agent.ts";
+import { agentHeaders, botAgent, contactHeaders } from "../agent.ts";
 import { redactHeaders } from "../facts/transport.ts";
 import { log } from "../logger.ts";
 import { agentThrough } from "./darknet.ts";
@@ -98,7 +98,7 @@ async function once(url: URL, init: ProbeInit, options: ProbeOptions): Promise<O
     const expiry = AbortSignal.timeout(timeout);
     const route = options.proxy ? { agent: agentThrough(options.proxy, url, timeout) } : !options.allowPrivate && { lookup: guardedLookup };
     const response = await new Promise<IncomingMessage>((resolve, reject) => {
-        const outgoing = request(url, { method: init.method ?? "GET", headers: { ...init.headers, ...(init.as ? { "user-agent": botAgent(init.as) } : agentHeaders()) }, signal: AbortSignal.any([options.signal, expiry]), ...route }, resolve);
+        const outgoing = request(url, { method: init.method ?? "GET", headers: { ...init.headers, ...(init.as ? { "user-agent": botAgent(init.as), ...contactHeaders() } : agentHeaders()) }, signal: AbortSignal.any([options.signal, expiry]), ...route }, resolve);
         outgoing.on("error", reject);
         outgoing.end();
     });

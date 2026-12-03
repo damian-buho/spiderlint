@@ -78,6 +78,7 @@ const site = {
         proxy: { type: "string" },
         darknets: { type: "object", additionalProperties: false, properties: { tor: { type: "string", pattern: DARKNET_PROXY }, i2p: { type: "string", pattern: DARKNET_PROXY } } },
         via: { type: "string" },
+        from: { type: "string" },
         robots: { type: "boolean" },
         sitemap: { type: "boolean" },
         fold: { oneOf: [{ const: false }, { type: "object", additionalProperties: false, properties: { threshold: { type: "number", minimum: 0, maximum: 1 }, min: { type: "integer", minimum: 1 } } }] },

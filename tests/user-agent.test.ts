@@ -4,7 +4,8 @@
 
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { agentHeaders, browserAgent, browserContext, chromeMajorOf, clientHints, normalizeVia, setVia, userAgent, USER_AGENT, VERSION } from "../src/agent.ts";
+import { agentHeaders, browserAgent, browserContext, chromeMajorOf, clientHints, normalizeVia, setFrom, setVia, userAgent, USER_AGENT, VERSION } from "../src/agent.ts";
+import { ConfigError, fromOf } from "../src/config/index.ts";
 
 const CHROME = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36";
 const FIREFOX = "Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0";
@@ -37,6 +38,26 @@ describe("user agent", () => {
             setVia("");
         }
         assert.equal(userAgent(), USER_AGENT);
+    });
+
+    it("sends From on own requests and browser contexts only once an address is set", () => {
+        assert.equal(agentHeaders().from, undefined);
+        assert.equal(browserContext(FIREFOX).extraHTTPHeaders, undefined);
+        try {
+            setFrom("webmaster@example.com");
+            assert.equal(agentHeaders().from, "webmaster@example.com");
+            assert.equal(browserContext(FIREFOX).extraHTTPHeaders?.from, "webmaster@example.com");
+            assert.equal(browserContext(CHROME).extraHTTPHeaders?.["sec-ch-ua-mobile"], "?0");
+        } finally {
+            setFrom("");
+        }
+        assert.equal(agentHeaders().from, undefined);
+    });
+
+    it("takes a bare mailbox as From and refuses anything that could split a header", () => {
+        assert.equal(fromOf("--from", " webmaster@example.com "), "webmaster@example.com");
+        assert.equal(fromOf("--from", ""), "");
+        for (const bad of ["webmaster", "webmaster@example", "a@b.c\r\nX-Injected: 1", "Web Master <webmaster@example.com>", "a@b.c, d@e.f"]) assert.throws(() => fromOf("--from", bad), ConfigError, bad);
     });
 
     it("reads the Chromium major off a Chrome UA, and nothing off Firefox", () => {

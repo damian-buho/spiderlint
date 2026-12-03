@@ -11,7 +11,7 @@ import { parseResolver } from "../crawl/dns.ts";
 import { parsePin } from "../crawl/resolve.ts";
 import { log } from "../logger.ts";
 import type { Stance } from "../facts/types.ts";
-import { CONTENT_SIGNALS, ConfigError, originOf, proxyOf, type Config } from "./index.ts";
+import { CONTENT_SIGNALS, ConfigError, fromOf, originOf, proxyOf, type Config } from "./index.ts";
 import { CORE_KEYS, validateSubtree } from "./schema.ts";
 
 const SUBTREE = "org.spiderlint";
@@ -39,6 +39,7 @@ export type Settings = Partial<
         | "profile"
         | "proxy"
         | "via"
+        | "from"
         | "maxPages"
         | "maxDepth"
         | "maxLinks"
@@ -116,6 +117,7 @@ const KEYS: [string, keyof Settings][] = [
     ["plugins", "plugins"],
     ["sources", "sources"],
     ["via", "via"],
+    ["from", "from"],
     ["allow-private", "allowPrivate"],
 ];
 
@@ -160,6 +162,7 @@ export function fromSubtree(subtree: Record<string, unknown>): Settings {
     if (subtree.proxy !== undefined) settings.proxy = proxyOf("org.spiderlint/proxy", subtree.proxy as string);
     if (subtree.darknets !== undefined) settings.darknets = Object.fromEntries(Object.entries(subtree.darknets as Record<string, string>).map(([name, proxy]) => [name, proxyOf(`org.spiderlint/darknets/${name}`, proxy)]));
     if (settings.via !== undefined) settings.via = normalizeVia(settings.via);
+    if (settings.from !== undefined) settings.from = fromOf("org.spiderlint/from", settings.from);
     if (subtree.resolver !== undefined) settings.resolver = parseResolver(subtree.resolver as string);
     if (subtree.resolve !== undefined) settings.resolve = (subtree.resolve as string[]).map((pin) => parsePin(pin));
     if (subtree.cache !== undefined) settings.cacheTtl = cacheTtl(subtree.cache as Record<string, { ttl?: string | number }>);
