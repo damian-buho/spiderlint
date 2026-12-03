@@ -48,131 +48,6 @@ Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/h1/
 Reference: https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/Heading_Elements
 Done when: `spiderlint audit ORIGIN/ --rules html/h1/missing` reports no html/h1/missing finding.
 
-## html/viewport/missing (warning 5.3)
-
-no meta viewport
-
-Where: 13 pages in groups posts, default (100 %), for example:
-- /: none
-- /about: none
-- /app/: none
-Reads: `html.meta.viewport`, expects `{"type":"string"}`
-Fix: Add <meta name=viewport content="width=device-width"> to the head.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/viewport/missing
-Reference: https://developer.mozilla.org/docs/Web/HTML/Viewport_meta_tag
-Done when: `spiderlint audit ORIGIN/ --rules html/viewport/missing` reports no html/viewport/missing finding.
-
-## html/author/missing (warning 3.7)
-
-an article names no author for its link preview
-
-Where: 6 pages of group default (100 %), for example:
-- /about: none
-- /duplicate: none
-- /orphan: none
-Reads: `html.author`, expects `{"type":"string","minLength":1}`
-Fix: Add <meta name=author>, article:author, or a JSON-LD author to the article head.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/author/missing
-Reference: https://github.com/mastodon/mastodon/blob/423d0ca875fccbcd02ed4201999cec1625dee9e6/app/lib/link_details_extractor.rb#L195-L197
-Done when: `spiderlint audit ORIGIN/ --rules html/author/missing` reports no html/author/missing finding.
-
-## html/published-date/missing (warning 3.6)
-
-an article gives no publication date for its link preview
-
-Where: 6 pages of group default (100 %), for example:
-- /about: none
-- /duplicate: none
-- /orphan: none
-Reads: `html.published`, expects `{"type":"string","minLength":1}`
-Fix: Add <meta property=article:published_time> or a JSON-LD datePublished in ISO 8601.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/published-date/missing
-Reference: https://ogp.me/#type_article
-Done when: `spiderlint audit ORIGIN/ --rules html/published-date/missing` reports no html/published-date/missing finding.
-
-## html/theme-color/missing (warning 3.3)
-
-no meta theme-color
-
-Where: 5 pages of group posts (100 %), for example:
-- /posts/1: none
-- /posts/2: none
-- /posts/3: none
-Reads: `html.meta.theme-color`, expects `{"type":"string","minLength":1}`
-Fix: Add <meta name=theme-color> with a color value.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/theme-color/missing
-Reference: https://developer.mozilla.org/docs/Web/HTML/Element/meta/name/theme-color
-Done when: `spiderlint audit ORIGIN/ --rules html/theme-color/missing` reports no html/theme-color/missing finding.
-
-## html/theme-color/missing (warning 3.3)
-
-no meta theme-color
-
-Where: 6 pages:
-- /app/: none
-- /duplicate: none
-- /orphan: none
-- /tags/a: none
-- /tags/b: none
-- /tags/c: none
-Reads: `html.meta.theme-color`, expects `{"type":"string","minLength":1}`
-Fix: Add <meta name=theme-color> with a color value.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/theme-color/missing
-Reference: https://developer.mozilla.org/docs/Web/HTML/Element/meta/name/theme-color
-Done when: `spiderlint audit ORIGIN/ --rules html/theme-color/missing` reports no html/theme-color/missing finding, and `spiderlint show-facts ORIGIN/app/` shows `html.meta.theme-color` meeting it.
-
-## html/title/duplicate (warning 5.9)
-
-pages share one <title>
-
-Where: /tags/a: 43 characters: “Fixture tag index — posts filed under a tag”, used by or shared with:
-- /tags/a
-- /tags/b
-Reads: `html.title`
-Fix: Give each page a distinct <title>.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/title/duplicate
-Reference: https://developers.google.com/search/docs/appearance/title-link
-Done when: `spiderlint audit ORIGIN/ --rules html/title/duplicate` reports no html/title/duplicate finding.
-
-## html/description/duplicate (warning 5.6)
-
-pages share one meta description
-
-Where: /tags/a: 80 characters: “Every post of the fixture site filed under this tag, listed by the tag template.”, used by or shared with:
-- /tags/a
-- /tags/b
-Reads: `html.meta.description`
-Fix: Give each page a distinct meta description.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/description/duplicate
-Reference: https://developers.google.com/search/docs/appearance/snippet
-Done when: `spiderlint audit ORIGIN/ --rules html/description/duplicate` reports no html/description/duplicate finding.
-
-## html/og-title/duplicate (warning 4.2)
-
-pages share one og:title
-
-Where: /tags/a: 43 characters: “Fixture tag index — posts filed under a tag”, used by or shared with:
-- /tags/a
-- /tags/b
-Reads: `html.property.og:title`
-Fix: Give each page a distinct og:title.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/og-title/duplicate
-Reference: https://ogp.me/#metadata
-Done when: `spiderlint audit ORIGIN/ --rules html/og-title/duplicate` reports no html/og-title/duplicate finding.
-
-## html/og-description/duplicate (warning 4.1)
-
-pages share one og:description
-
-Where: /tags/a: 80 characters: “Every post of the fixture site filed under this tag, listed by the tag template.”, used by or shared with:
-- /tags/a
-- /tags/b
-Reads: `html.property.og:description`
-Fix: Give each page a distinct og:description.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/og-description/duplicate
-Reference: https://ogp.me/#optional
-Done when: `spiderlint audit ORIGIN/ --rules html/og-description/duplicate` reports no html/og-description/duplicate finding.
-
 ## html/canonical/mismatch (warning 6.4)
 
 canonical link names another URL, not this page
@@ -195,6 +70,19 @@ Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/des
 Reference: https://developers.google.com/search/docs/appearance/snippet
 Done when: `spiderlint audit ORIGIN/ --rules html/description/missing` reports no html/description/missing finding, and `spiderlint show-facts ORIGIN/app/` shows `html.meta.description` meeting it.
 
+## html/title/duplicate (warning 5.9)
+
+pages share one <title>
+
+Where: /tags/a: 43 characters: “Fixture tag index — posts filed under a tag”, used by or shared with:
+- /tags/a
+- /tags/b
+Reads: `html.title`
+Fix: Give each page a distinct <title>.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/title/duplicate
+Reference: https://developers.google.com/search/docs/appearance/title-link
+Done when: `spiderlint audit ORIGIN/ --rules html/title/duplicate` reports no html/title/duplicate finding.
+
 ## html/title/length (warning 5.7)
 
 <title> should be 30–60 characters
@@ -205,6 +93,33 @@ Fix: Shorten or lengthen <title> to 30–60 characters.
 Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/title/length
 Reference: https://developers.google.com/search/docs/appearance/title-link
 Done when: `spiderlint audit ORIGIN/ --rules html/title/length` reports no html/title/length finding, and `spiderlint show-facts ORIGIN/about` shows `html.title` meeting it.
+
+## html/description/duplicate (warning 5.6)
+
+pages share one meta description
+
+Where: /tags/a: 80 characters: “Every post of the fixture site filed under this tag, listed by the tag template.”, used by or shared with:
+- /tags/a
+- /tags/b
+Reads: `html.meta.description`
+Fix: Give each page a distinct meta description.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/description/duplicate
+Reference: https://developers.google.com/search/docs/appearance/snippet
+Done when: `spiderlint audit ORIGIN/ --rules html/description/duplicate` reports no html/description/duplicate finding.
+
+## html/viewport/missing (warning 5.3)
+
+no meta viewport
+
+Where: 13 pages in groups posts, default (100 %), for example:
+- /: none
+- /about: none
+- /app/: none
+Reads: `html.meta.viewport`, expects `{"type":"string"}`
+Fix: Add <meta name=viewport content="width=device-width"> to the head.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/viewport/missing
+Reference: https://developer.mozilla.org/docs/Web/HTML/Viewport_meta_tag
+Done when: `spiderlint audit ORIGIN/ --rules html/viewport/missing` reports no html/viewport/missing finding.
 
 ## html/img-alt/missing (warning 5.0)
 
@@ -297,6 +212,32 @@ Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/url.html#url/trail
 Reference: https://developers.google.com/search/blog/2010/04/to-slash-or-not-to-slash
 Done when: `spiderlint audit ORIGIN/ --rules url/trailing-slash/inconsistent` reports no url/trailing-slash/inconsistent finding.
 
+## html/og-title/duplicate (warning 4.2)
+
+pages share one og:title
+
+Where: /tags/a: 43 characters: “Fixture tag index — posts filed under a tag”, used by or shared with:
+- /tags/a
+- /tags/b
+Reads: `html.property.og:title`
+Fix: Give each page a distinct og:title.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/og-title/duplicate
+Reference: https://ogp.me/#metadata
+Done when: `spiderlint audit ORIGIN/ --rules html/og-title/duplicate` reports no html/og-title/duplicate finding.
+
+## html/og-description/duplicate (warning 4.1)
+
+pages share one og:description
+
+Where: /tags/a: 80 characters: “Every post of the fixture site filed under this tag, listed by the tag template.”, used by or shared with:
+- /tags/a
+- /tags/b
+Reads: `html.property.og:description`
+Fix: Give each page a distinct og:description.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/og-description/duplicate
+Reference: https://ogp.me/#optional
+Done when: `spiderlint audit ORIGIN/ --rules html/og-description/duplicate` reports no html/og-description/duplicate finding.
+
 ## html/og-title/missing (warning 4.0)
 
 no og:title
@@ -319,6 +260,34 @@ Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/og-
 Reference: https://ogp.me/#optional
 Done when: `spiderlint audit ORIGIN/ --rules html/og-description/missing` reports no html/og-description/missing finding, and `spiderlint show-facts ORIGIN/app/` shows `html.property.og:description` meeting it.
 
+## html/author/missing (warning 3.7)
+
+an article names no author for its link preview
+
+Where: 6 pages of group default (100 %), for example:
+- /about: none
+- /duplicate: none
+- /orphan: none
+Reads: `html.author`, expects `{"type":"string","minLength":1}`
+Fix: Add <meta name=author>, article:author, or a JSON-LD author to the article head.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/author/missing
+Reference: https://github.com/mastodon/mastodon/blob/423d0ca875fccbcd02ed4201999cec1625dee9e6/app/lib/link_details_extractor.rb#L195-L197
+Done when: `spiderlint audit ORIGIN/ --rules html/author/missing` reports no html/author/missing finding.
+
+## html/published-date/missing (warning 3.6)
+
+an article gives no publication date for its link preview
+
+Where: 6 pages of group default (100 %), for example:
+- /about: none
+- /duplicate: none
+- /orphan: none
+Reads: `html.published`, expects `{"type":"string","minLength":1}`
+Fix: Add <meta property=article:published_time> or a JSON-LD datePublished in ISO 8601.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/published-date/missing
+Reference: https://ogp.me/#type_article
+Done when: `spiderlint audit ORIGIN/ --rules html/published-date/missing` reports no html/published-date/missing finding.
+
 ## html/theme-color-dark/missing (warning 3.4)
 
 color-scheme names light and dark, but no theme-color pair carries a prefers-color-scheme media
@@ -329,6 +298,70 @@ Fix: Add <meta name=theme-color media="(prefers-color-scheme: dark)"> beside the
 Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/theme-color-dark/missing
 Reference: https://developer.mozilla.org/docs/Web/HTML/Element/meta/name/theme-color#media
 Done when: `spiderlint audit ORIGIN/ --rules html/theme-color-dark/missing` reports no html/theme-color-dark/missing finding, and `spiderlint show-facts ORIGIN/about` shows `html.metas` meeting it.
+
+## html/theme-color/missing (warning 3.3)
+
+no meta theme-color
+
+Where: 5 pages of group posts (100 %), for example:
+- /posts/1: none
+- /posts/2: none
+- /posts/3: none
+Reads: `html.meta.theme-color`, expects `{"type":"string","minLength":1}`
+Fix: Add <meta name=theme-color> with a color value.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/theme-color/missing
+Reference: https://developer.mozilla.org/docs/Web/HTML/Element/meta/name/theme-color
+Done when: `spiderlint audit ORIGIN/ --rules html/theme-color/missing` reports no html/theme-color/missing finding.
+
+## html/theme-color/missing (warning 3.3)
+
+no meta theme-color
+
+Where: 6 pages:
+- /app/: none
+- /duplicate: none
+- /orphan: none
+- /tags/a: none
+- /tags/b: none
+- /tags/c: none
+Reads: `html.meta.theme-color`, expects `{"type":"string","minLength":1}`
+Fix: Add <meta name=theme-color> with a color value.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/theme-color/missing
+Reference: https://developer.mozilla.org/docs/Web/HTML/Element/meta/name/theme-color
+Done when: `spiderlint audit ORIGIN/ --rules html/theme-color/missing` reports no html/theme-color/missing finding, and `spiderlint show-facts ORIGIN/app/` shows `html.meta.theme-color` meeting it.
+
+## html/hreflang-x-default/missing (info 2.6)
+
+hreflang alternates should include x-default
+
+Where: /about: 1 items
+Reads: `html.hreflang`, expects `{"contains":{"required":["lang"],"properties":{"lang":{"const":"x-default"}}}}`
+Fix: Add <link rel=alternate hreflang=x-default> to the head.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/hreflang-x-default/missing
+Reference: https://developers.google.com/search/docs/specialty/international/localized-versions#xdefault
+Done when: `spiderlint audit ORIGIN/ --rules html/hreflang-x-default/missing` reports no html/hreflang-x-default/missing finding, and `spiderlint show-facts ORIGIN/about` shows `html.hreflang` meeting it.
+
+## html/og-url/missing (info 2.5)
+
+no og:url
+
+Where: /app/: none
+Reads: `html.property.og:url`, expects `{"type":"string"}`
+Fix: Add <meta property=og:url> with this page’s absolute URL.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/og-url/missing
+Reference: https://ogp.me/#metadata
+Done when: `spiderlint audit ORIGIN/ --rules html/og-url/missing` reports no html/og-url/missing finding, and `spiderlint show-facts ORIGIN/app/` shows `html.property.og:url` meeting it.
+
+## html/og-url/mismatch (info 2.4)
+
+og:url names another URL, not this page
+
+Where: /orphan: /
+Reads: `html.property.og:url`
+Fix: Point <meta property=og:url> at this page’s own URL.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/og-url/mismatch
+Reference: https://ogp.me/#metadata
+Done when: `spiderlint audit ORIGIN/ --rules html/og-url/mismatch` reports no html/og-url/mismatch finding.
 
 ## html/favicon/missing (info 2.2)
 
@@ -343,6 +376,26 @@ Fix: Add <link rel=icon href=/favicon.ico> to the head.
 Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/favicon/missing
 Reference: https://developer.mozilla.org/docs/Web/HTML/Attributes/rel#icon
 Done when: `spiderlint audit ORIGIN/ --rules html/favicon/missing` reports no html/favicon/missing finding.
+
+## groups/heterogeneous (info 2.0)
+
+html/theme-color/missing fails on 6 of 8 pages; the group likely spans two templates
+
+Where: /app/
+Reads: `group`
+Fix: Split the group’s `match` so each template gets its own group, then check with `spiderlint list-groups`.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/groups.html#groups/heterogeneous
+Done when: `spiderlint audit ORIGIN/ --rules groups/heterogeneous` reports no groups/heterogeneous finding.
+
+## groups/heterogeneous (info 2.0)
+
+html/color-scheme/missing fails on 6 of 8 pages; the group likely spans two templates
+
+Where: /app/
+Reads: `group`
+Fix: Split the group’s `match` so each template gets its own group, then check with `spiderlint list-groups`.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/groups.html#groups/heterogeneous
+Done when: `spiderlint audit ORIGIN/ --rules groups/heterogeneous` reports no groups/heterogeneous finding.
 
 ## html/privacy-policy/missing (info 1.6)
 
@@ -388,59 +441,6 @@ Fix: Add <meta name=color-scheme content="light dark">.
 Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/color-scheme/missing
 Reference: https://developer.mozilla.org/docs/Web/HTML/Element/meta/name/color-scheme
 Done when: `spiderlint audit ORIGIN/ --rules html/color-scheme/missing` reports no html/color-scheme/missing finding, and `spiderlint show-facts ORIGIN/app/` shows `html.meta.color-scheme` meeting it.
-
-## html/hreflang-x-default/missing (info 2.6)
-
-hreflang alternates should include x-default
-
-Where: /about: 1 items
-Reads: `html.hreflang`, expects `{"contains":{"required":["lang"],"properties":{"lang":{"const":"x-default"}}}}`
-Fix: Add <link rel=alternate hreflang=x-default> to the head.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/hreflang-x-default/missing
-Reference: https://developers.google.com/search/docs/specialty/international/localized-versions#xdefault
-Done when: `spiderlint audit ORIGIN/ --rules html/hreflang-x-default/missing` reports no html/hreflang-x-default/missing finding, and `spiderlint show-facts ORIGIN/about` shows `html.hreflang` meeting it.
-
-## html/og-url/missing (info 2.5)
-
-no og:url
-
-Where: /app/: none
-Reads: `html.property.og:url`, expects `{"type":"string"}`
-Fix: Add <meta property=og:url> with this page’s absolute URL.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/og-url/missing
-Reference: https://ogp.me/#metadata
-Done when: `spiderlint audit ORIGIN/ --rules html/og-url/missing` reports no html/og-url/missing finding, and `spiderlint show-facts ORIGIN/app/` shows `html.property.og:url` meeting it.
-
-## html/og-url/mismatch (info 2.4)
-
-og:url names another URL, not this page
-
-Where: /orphan: /
-Reads: `html.property.og:url`
-Fix: Point <meta property=og:url> at this page’s own URL.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/og-url/mismatch
-Reference: https://ogp.me/#metadata
-Done when: `spiderlint audit ORIGIN/ --rules html/og-url/mismatch` reports no html/og-url/mismatch finding.
-
-## groups/heterogeneous (info 2.0)
-
-html/theme-color/missing fails on 6 of 8 pages; the group likely spans two templates
-
-Where: /app/
-Reads: `group`
-Fix: Split the group’s `match` so each template gets its own group, then check with `spiderlint list-groups`.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/groups.html#groups/heterogeneous
-Done when: `spiderlint audit ORIGIN/ --rules groups/heterogeneous` reports no groups/heterogeneous finding.
-
-## groups/heterogeneous (info 2.0)
-
-html/color-scheme/missing fails on 6 of 8 pages; the group likely spans two templates
-
-Where: /app/
-Reads: `group`
-Fix: Split the group’s `match` so each template gets its own group, then check with `spiderlint list-groups`.
-Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/groups.html#groups/heterogeneous
-Done when: `spiderlint audit ORIGIN/ --rules groups/heterogeneous` reports no groups/heterogeneous finding.
 
 ## html/og-type/missing (info 1.1)
 
