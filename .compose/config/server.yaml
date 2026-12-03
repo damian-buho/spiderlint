@@ -2,7 +2,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-only
 ---
-redis: redis://spiderlint-valkey:6379/0
+redis: redis://valkey:6379/0
+redis-password-file: /run/secrets/o9s.vlky.password
 retention: 1d
 workers: 2
 allow-private: true
