@@ -12,6 +12,11 @@ describe("terminal log line", () => {
         assert.equal(oneLine({ level: 40, msg: "sitemap read", url: "/sitemap.xml", status: 200, error: "is text/html, not a sitemap" }, "msg"), "sitemap read /sitemap.xml is text/html, not a sitemap");
     });
 
+    it("keeps the job and host a line names beside its error", () => {
+        logColor(false);
+        assert.equal(oneLine({ level: 40, msg: "scan failed", job: "a.test-1", host: "a.test", error: "the scan exceeded 600 s", attempt: 2 }, "msg"), "scan failed the scan exceeded 600 s job=a.test-1 host=a.test");
+    });
+
     it("shows the fields of a line with no url or error", () => {
         logColor(false);
         assert.equal(oneLine({ level: 30, msg: "sitemap parsed", files: 3, seeds: ["/"] }, "msg"), 'sitemap parsed files=3 seeds=["/"]');

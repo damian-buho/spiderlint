@@ -21,6 +21,8 @@ const terminal = { paint: painter(process.stderr) };
 const LEVELS: Record<string, Style> = { TRACE: "gray", DEBUG: "gray", INFO: "green", WARN: "yellow", ERROR: "red", FATAL: ["bold", "red"] };
 const RESERVED = new Set(["level", "time", "pid", "hostname", "url", "error", "crawlee", "trace_id", "span_id", "trace_flags"]);
 const URL_IN_TEXT = /https?:\/\/\S+/g;
+// Fields naming which scan a line is about, kept on every line.
+const IDENTITY = new Set(["job", "host"]);
 
 // Strings, and strings inside arrays, lose the base origin.
 function shorten(value: unknown): unknown {
@@ -46,15 +48,15 @@ function isSaid(message: string, value: unknown): boolean {
     return false;
 }
 
-// Message, url and error on one line; other fields only when neither is there and the message does not say them, or at debug.
+// Message, url and error on one line; `job` and `host` always, other fields only when neither is there and the message does not say them, or at debug.
 export function oneLine(entry: Record<string, unknown>, messageKey: string): string {
     const { paint } = terminal;
     const raw = text(entry[messageKey] ?? "");
     const message = raw.replaceAll(URL_IN_TEXT, (url) => paint("cyan", url));
     const isVerbose = log.isLevelEnabled("debug");
-    const fields = Object.entries(entry).filter(([key, value]) => key !== messageKey && !RESERVED.has(key) && (isVerbose || !isSaid(raw, value)));
     const hasSubject = entry.url !== undefined || entry.error !== undefined;
-    return [message, entry.url !== undefined && paint("cyan", text(entry.url)), entry.error !== undefined && text(entry.error), (isVerbose || !hasSubject) && fields.length > 0 && paint("dim", fields.map(([key, value]) => `${key}=${text(value)}`).join(" "))].filter(Boolean).join(" ");
+    const fields = Object.entries(entry).filter(([key, value]) => key !== messageKey && !RESERVED.has(key) && (isVerbose || !isSaid(raw, value)) && (isVerbose || !hasSubject || IDENTITY.has(key)));
+    return [message, entry.url !== undefined && paint("cyan", text(entry.url)), entry.error !== undefined && text(entry.error), fields.length > 0 && paint("dim", fields.map(([key, value]) => `${key}=${text(value)}`).join(" "))].filter(Boolean).join(" ");
 }
 
 // Where each readable entry goes: straight to stderr, or above a status line that set itself here.
