@@ -63,6 +63,7 @@ También hereda las características de B19 / Ubuntu; consulta [Características
 - **Imagen de contenedor** `ghcr.io/damian-buho/spiderlint:latest`
 - **Imagen de contenedor** `damianbuho/spiderlint:latest`
 - **Paquete npm** `spiderlint` — comando `spiderlint`
+- **Servicio** `spiderlint` — escucha en `8080 (http)`
 
 ## Instalación
 

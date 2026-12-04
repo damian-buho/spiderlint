@@ -61,6 +61,7 @@ It also inherits the features of B19 / Ubuntu — see [Features](docs/FEATURES.m
 - **Container image** `ghcr.io/damian-buho/spiderlint:latest`
 - **Container image** `damianbuho/spiderlint:latest`
 - **npm package** `spiderlint` — command `spiderlint`
+- **Service** `spiderlint` — listens on `8080 (http)`
 
 ## Installation
 

@@ -63,6 +63,7 @@ Spiderlint обходить кожну сторінку сайту, збирає
 - **Образ контейнера** `ghcr.io/damian-buho/spiderlint:latest`
 - **Образ контейнера** `damianbuho/spiderlint:latest`
 - **Пакунок npm** `spiderlint` — команда `spiderlint`
+- **Служба** `spiderlint` — слухає на `8080 (http)`
 
 ## Встановлення
 
