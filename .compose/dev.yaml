@@ -78,7 +78,25 @@ services:
       - ../presets:/app/presets:ro
       # org.projectfile.bridge.compose.dev.volumes
       - ../.container/user/entrypoint.d/5000-start.sh:/entrypoint.d/5000-start.sh:ro
+    networks:
+      - default
+      # org.projectfile.bridge.compose.dev.network
+      - traefik-network
     labels:
+      # org.projectfile.deploy.default.server.offers.web, to everyone
+      traefik.enable: "true"
+      # org.projectfile.deploy.default.server.offers.web, to everyone
+      traefik.http.routers.server-web.rule: "Host(`${DOMAIN:?DOMAIN is required}`)"
+      # org.projectfile.deploy.default.server.offers.web, to everyone
+      traefik.http.routers.server-web.entrypoints: "websecure"
+      # org.projectfile.deploy.default.server.offers.web, to everyone
+      traefik.http.routers.server-web.tls: "true"
+      # org.projectfile.deploy.default.server.offers.web, to everyone
+      traefik.http.routers.server-web.service: "server-web"
+      # org.projectfile.deploy.default.server.offers.web, to everyone
+      traefik.http.services.server-web.loadbalancer.server.port: "8080"
+      # org.projectfile.bridge.compose.dev.network
+      traefik.docker.network: "traefik-network"
       # org.projectfile.bridge.compose.dev.labels
       com.docker.compose.watch: "true"
   valkey:
@@ -144,4 +162,8 @@ networks:
     # org.projectfile.bridge.compose.dev.default-network.name
     name: ${M6E_NETWORK}
     # org.projectfile.bridge.compose.dev.default-network.external
+    external: true
+  # org.projectfile.bridge.compose.dev.network
+  traefik-network:
+    # org.projectfile.bridge.compose.dev.network
     external: true
