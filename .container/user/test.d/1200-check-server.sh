@@ -88,7 +88,7 @@ if ! grep --quiet --fixed-strings 'lang="uk"' <<<"${PAGE}" || ! grep --quiet --f
 fi
 HOST="$(node --eval 'console.log(new URL(process.argv[1]).hostname)' "${ORIGIN}")"
 for attempt in $(seq 1 10); do
-    if curl --silent --max-time 5 "${BASE}/badge/${HOST}.svg" | grep --quiet --fixed-strings "/jobs/${JOB_ID}"; then
+    if grep --quiet --fixed-strings "/jobs/${JOB_ID}" < <(curl --silent --max-time 5 "${BASE}/badge/${HOST}.svg"); then
         b19-log info "SPIDERLINT" "$(_p "Server check passed: job %s, report page and badge" "${JOB_ID}")"
         exit 0
     fi
