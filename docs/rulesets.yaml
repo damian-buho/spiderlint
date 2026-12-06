@@ -384,6 +384,7 @@ org:
               - html/title/length
               - html/title/missing
               - html/title/redundant
+              - html/twitter-card/redundant
               - html/viewport/inaccessible
               - html/viewport/invalid
               - html/viewport/missing
@@ -1734,6 +1735,7 @@ org:
               - html/title/length
               - html/title/missing
               - html/title/redundant
+              - html/twitter-card/redundant
               - html/viewport/inaccessible
               - html/viewport/invalid
               - html/viewport/missing
@@ -2004,6 +2006,7 @@ org:
               - html/title/length
               - html/title/missing
               - html/title/redundant
+              - html/twitter-card/redundant
               - html/viewport/inaccessible
               - html/viewport/invalid
               - html/viewport/missing
@@ -2255,6 +2258,7 @@ org:
               - html/title/length
               - html/title/missing
               - html/title/redundant
+              - html/twitter-card/redundant
               - html/viewport/inaccessible
               - html/viewport/invalid
               - html/viewport/missing
@@ -2522,6 +2526,7 @@ org:
               - html/title/length
               - html/title/missing
               - html/title/redundant
+              - html/twitter-card/redundant
               - html/viewport/inaccessible
               - html/viewport/invalid
               - html/viewport/missing

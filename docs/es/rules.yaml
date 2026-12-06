@@ -3690,6 +3690,17 @@ org:
               - https://developers.google.com/search/docs/appearance/title-link
             rationale: Una frase repetida como “Tienda - Tienda” desperdicia el poco espacio de un título en los resultados de búsqueda y parece descuidada. Solo se revisan las páginas que tienen título.
             message: <title> se repite alrededor de un separador
+          - id: html/twitter-card/redundant
+            title: Las etiquetas de Twitter card solo repiten Open Graph
+            severity: info
+            score: "1.4"
+            scope: page
+            rulesets:
+              - seo
+            references:
+              - https://developer.x.com/en/docs/x-for-websites/cards/guides/getting-started
+            rationale: X lee og:title, og:description y og:image cuando falta la etiqueta twitter:* correspondiente, así que una etiqueta twitter:* con el mismo valor añade bytes a cada página y un segundo lugar que mantener sincronizado. twitter:card nunca se señala, ya que Open Graph no tiene equivalente.
+            message: las etiquetas twitter:* repiten sus valores og:*
           - id: html/viewport/inaccessible
             title: La etiqueta viewport impide ampliar o ignora el ancho del dispositivo
             severity: warning

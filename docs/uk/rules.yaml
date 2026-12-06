@@ -3690,6 +3690,17 @@ org:
               - https://developers.google.com/search/docs/appearance/title-link
             rationale: Повторена фраза на кшталт «Shop - Shop» марнує обмежене місце заголовка у видачі й виглядає недбало. Перевіряються лише сторінки, що мають title.
             message: <title> повторюється навколо роздільника
+          - id: html/twitter-card/redundant
+            title: Теги Twitter card лише повторюють Open Graph
+            severity: info
+            score: "1.4"
+            scope: page
+            rulesets:
+              - seo
+            references:
+              - https://developer.x.com/en/docs/x-for-websites/cards/guides/getting-started
+            rationale: X читає og:title, og:description та og:image, коли відповідного тега twitter:* немає, тож тег twitter:* з тим самим значенням додає байти до кожної сторінки та ще одне місце, яке треба синхронізувати. twitter:card ніколи не позначається, бо в Open Graph немає еквівалента.
+            message: теги twitter:* повторюють свої значення og:*
           - id: html/viewport/inaccessible
             title: Тег viewport забороняє масштабування або ігнорує ширину пристрою
             severity: warning

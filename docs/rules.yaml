@@ -3690,6 +3690,17 @@ org:
               - https://developers.google.com/search/docs/appearance/title-link
             rationale: A repeated phrase such as “Shop - Shop” wastes the limited space of a title in search results and looks careless. Only pages that have a title are checked.
             message: <title> repeats itself around a separator
+          - id: html/twitter-card/redundant
+            title: Twitter card tags only repeat Open Graph
+            severity: info
+            score: "1.4"
+            scope: page
+            rulesets:
+              - seo
+            references:
+              - https://developer.x.com/en/docs/x-for-websites/cards/guides/getting-started
+            rationale: X reads og:title, og:description and og:image when the matching twitter:* tag is absent, so a twitter:* tag with the same value adds bytes to every page and a second place to keep in sync. twitter:card is never flagged, as Open Graph has no equivalent.
+            message: twitter:* tags repeat their og:* values
           - id: html/viewport/inaccessible
             title: The viewport tag blocks zooming or ignores the device width
             severity: warning
