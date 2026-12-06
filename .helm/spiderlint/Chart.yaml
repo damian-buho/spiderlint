@@ -10,8 +10,8 @@ apiVersion: v2
 name: spiderlint
 description: Site-wide linter for SEO tags, security headers, TLS and links
 type: application
-version: 0.154.0
-appVersion: 0.154.0
+version: 0.155.0
+appVersion: 0.155.0
 kubeVersion: '>=1.30.0-0'
 home: https://dbuho.me/project/spiderlint/
 sources:
@@ -46,5 +46,5 @@ dependencies:
 annotations:
   artifacthub.io/images: |
     - name: spiderlint
-      image: docker.io/damianbuho/spiderlint:0.154.0
+      image: docker.io/damianbuho/spiderlint:0.155.0
   artifacthub.io/license: AGPL-3.0-only
