@@ -2234,6 +2234,15 @@ org:
               - html-validate:standard
             references:
               - https://html-validate.org/rules/area-alt.html
+          - id: html-validate/aria-allowed-attr
+            severity: error
+            score: "8.0"
+            scope: page
+            rulesets:
+              - html-validate
+              - html-validate:a11y
+            references:
+              - https://html-validate.org/rules/aria-allowed-attr.html
           - id: html-validate/aria-hidden-body
             title: "`aria-hidden` must not be used on the `<body>` element as it makes the page inaccessible to assistive technology such as screenreaders"
             severity: error
@@ -2628,6 +2637,15 @@ org:
               - html-validate
             references:
               - https://html-validate.org/rules/no-conditional-comment.html
+          - id: html-validate/no-deprecated-aria-attr
+            severity: error
+            score: "8.0"
+            scope: page
+            rulesets:
+              - html-validate
+              - html-validate:a11y
+            references:
+              - https://html-validate.org/rules/no-deprecated-aria-attr.html
           - id: html-validate/no-deprecated-attr
             title: HTML5 deprecated many old attributes.
             severity: error

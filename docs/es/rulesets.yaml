@@ -239,6 +239,7 @@ org:
               - feeds/xslt/deprecated
               - green/page-co2/excessive
               - html-validate/area-alt
+              - html-validate/aria-allowed-attr
               - html-validate/aria-hidden-body
               - html-validate/aria-hidden-html
               - html-validate/aria-label-misuse
@@ -281,6 +282,7 @@ org:
               - html-validate/no-abstract-role
               - html-validate/no-autoplay
               - html-validate/no-conditional-comment
+              - html-validate/no-deprecated-aria-attr
               - html-validate/no-deprecated-attr
               - html-validate/no-dup-attr
               - html-validate/no-dup-class
@@ -1142,6 +1144,7 @@ org:
             description: Markup validity, accessibility and document structure, checked by html-validate
             rules:
               - html-validate/area-alt
+              - html-validate/aria-allowed-attr
               - html-validate/aria-hidden-body
               - html-validate/aria-hidden-html
               - html-validate/aria-label-misuse
@@ -1184,6 +1187,7 @@ org:
               - html-validate/no-abstract-role
               - html-validate/no-autoplay
               - html-validate/no-conditional-comment
+              - html-validate/no-deprecated-aria-attr
               - html-validate/no-deprecated-attr
               - html-validate/no-dup-attr
               - html-validate/no-dup-class
@@ -1229,6 +1233,7 @@ org:
             description: Accessibility defects html-validate can see in the markup
             rules:
               - html-validate/area-alt
+              - html-validate/aria-allowed-attr
               - html-validate/aria-hidden-body
               - html-validate/aria-hidden-html
               - html-validate/aria-label-misuse
@@ -1239,6 +1244,7 @@ org:
               - html-validate/multiple-labeled-controls
               - html-validate/no-abstract-role
               - html-validate/no-autoplay
+              - html-validate/no-deprecated-aria-attr
               - html-validate/no-dup-id
               - html-validate/no-implicit-button-type
               - html-validate/no-redundant-aria-label
