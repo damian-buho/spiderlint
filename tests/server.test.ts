@@ -1048,8 +1048,8 @@ describe("a scan killed at its timeout", () => {
 
     it("kills the runner’s whole process group, a grandchild it started included", async () => {
         const marker = path.join(cwd, "grandchild.pid");
-        const script = `const g = require("node:child_process").spawn(process.execPath, ["--eval", "setTimeout(() => {}, 600000)"], { stdio: "ignore" }); require("node:fs").writeFileSync(${JSON.stringify(marker)}, String(g.pid)); setTimeout(() => {}, 600000);`;
-        const runner = spawn(process.execPath, ["--eval", script], { detached: true, stdio: "ignore" });
+        const script = `const g = require("node:child_process").spawn(process.execPath, ["--eval", "setTimeout(() => {}, 600000)"], { stdio: "ignore" }); require("node:fs").writeFileSync(process.argv[1], String(g.pid)); setTimeout(() => {}, 600000);`;
+        const runner = spawn(process.execPath, ["--eval", script, marker], { detached: true, stdio: "ignore" });
         const grandchild = await pollFor(async () => (existsSync(marker) ? Number(await readFile(marker, "utf8")) || undefined : undefined), "the grandchild’s PID");
         killGroup(runner, "test");
         await pollFor(() => (isAlive(grandchild) ? undefined : true), `grandchild ${grandchild} exiting`);
