@@ -8,12 +8,10 @@ import path from "node:path";
 import { lockStore } from "../store/disk.ts";
 import { log } from "../logger.ts";
 import { bucketDirectory, type BucketName } from "./index.ts";
-import { FILE_BUCKETS, files } from "./status.ts";
+import { files, PURGEABLE } from "./status.ts";
 
 // Store directories that together make up the `pages` bucket.
 const PAGES = ["datasets", "key_value_stores", "request_queues", "cache/pages", "manifest.json"];
-
-export const PURGEABLE = new Set<string>(["pages", ...FILE_BUCKETS]);
 
 // Deletes entries older than `olderThanSeconds` (all when 0) and returns how many went.
 async function purgeFiles(directory: string, olderThanSeconds: number): Promise<number> {

@@ -9,7 +9,7 @@ import path from "node:path";
 import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { serveFixture, type Fixture } from "./fixtures/server.ts";
-import { spiderlint, parsed, ruleIdsOf } from "./fixtures/cli.ts";
+import { spiderlint, spiderlintWith, parsed, ruleIdsOf } from "./fixtures/cli.ts";
 
 describe("cli-help", () => {
     let site: Fixture;
@@ -117,5 +117,19 @@ describe("cli-help", () => {
         const every = await spiderlint(directory, "list-rules", "--format", "json");
         const all = await spiderlint(directory, "list-rules", "all", "--format", "json");
         assert.deepEqual(ruleIdsOf(all), ruleIdsOf(every));
+    });
+
+    it("answers --version, --help and a bad flag without loading the crawler or the plugins", async () => {
+        const hook = `import { registerHooks } from "node:module"; registerHooks({ resolve(specifier, context, next) { const resolved = next(specifier, context); if (/^(crawlee|playwright|cheerio)$/.test(specifier) || resolved.url.endsWith("/src/plugins/index.ts")) throw new Error("heavy import " + specifier); return resolved; } });`;
+        const guarded = { NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(hook)}` };
+        const runs = await Promise.all([["--version"], ["--help"], ["audit", "--no-such-flag"]].map((flags) => spiderlintWith(guarded, directory, ...flags)));
+        assert.deepEqual(
+            runs.map((run) => [run.code, run.stderr.includes("heavy import")]),
+            [
+                [0, false],
+                [0, false],
+                [2, false],
+            ],
+        );
     });
 });

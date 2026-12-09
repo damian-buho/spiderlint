@@ -18,6 +18,9 @@ export interface BucketStatus {
 // Buckets kept as one JSON file per key: every bucket but the store’s `pages`.
 export const FILE_BUCKETS = (Object.keys(TTL_DEFAULTS) as BucketName[]).filter((name) => name !== "pages");
 
+// Every bucket `purge-cache` can name.
+export const PURGEABLE = new Set<string>(["pages", ...FILE_BUCKETS]);
+
 // Bucket name, the directories holding it (entries counted in the first), and the extension of one entry; user buckets only without a store.
 function layout(root: string | undefined): [string, string[], string][] {
     const files = FILE_BUCKETS.filter((name) => bucketDirectory(name, root)).map((name): [string, string[], string] => [name, [bucketDirectory(name, root) as string], ".json"]);

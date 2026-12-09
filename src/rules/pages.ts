@@ -13,8 +13,6 @@ import { listRules, listPresets, type RuleExplanation } from "./catalog.ts";
 import { fixFor } from "./fix.ts";
 import { BANDS } from "./score.ts";
 
-export const PAGE_FORMATS = ["yaml", "markdown"];
-
 // The ruleset a group runs when its config names none.
 const DEFAULT_RULESET = "recommended";
 

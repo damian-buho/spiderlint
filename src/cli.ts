@@ -10,22 +10,18 @@ import { Command, CommanderError, Option, type Help } from "commander";
 import { DESCRIPTION, HOMEPAGE, VERSION, normalizeVia } from "./agent.ts";
 import { painter, type Paint } from "./color.ts";
 import { OfflineMiss, parseDuration, siteDirectory, userCacheDirectory, type CacheMode } from "./cache/index.ts";
-import { PURGEABLE, purgeCache } from "./cache/purge.ts";
-import { cacheStatus } from "./cache/status.ts";
-import { audit, crawl, factsStore, lintStore, loadPlugins, reportStore, warmCache, type Report } from "./index.ts";
+import { cacheStatus, PURGEABLE } from "./cache/status.ts";
+import type { Report } from "./index.ts";
 import { ConfigError, fromOf, PROFILES, ROLES, layered, originOf, proxyOf, seedOf, type Config, type FailOn } from "./config/index.ts";
 import { BROWSERS, environmentSettings, FETCH_MODES, parseFailOn, parseInteger, pick, SCOPES } from "./config/environment.ts";
 import { loadSettings, type Settings } from "./config/policy.ts";
 import { parseResolver } from "./crawl/dns.ts";
 import { FACT_FORMATS, formatFacts } from "./facts/export.ts";
 import { parsePin } from "./crawl/resolve.ts";
-import { formatNames, formatter, withSources } from "./plugins/index.ts";
-import { NothingStored } from "./store/disk.ts";
 import { writeAgentFiles } from "./report/agent.ts";
 import { emit, OutputError } from "./report/output.ts";
 import { scoreOf, SORTS } from "./rules/score.ts";
-import { explainRule, formatExplanation, formatPresets, formatRules, listPresets, listRules } from "./rules/catalog.ts";
-import { PAGE_COLLECTIONS, PAGE_FORMATS } from "./rules/pages.ts";
+import { PAGE_FORMATS, REPORT_FORMATS } from "./report/formats.ts";
 import { environmentLanguage, LANGUAGES, translator } from "./i18n.ts";
 import { handleInterrupts, Interrupted } from "./interrupt.ts";
 import { isLogLevel, log, logColor } from "./logger.ts";
@@ -147,7 +143,7 @@ function ruleOptions(): Option[] {
 
 function reportOptions(): Option[] {
     return section("Report", [
-        flag("--format <format>", `${formatNames().join(", ")}, …`, "human", "SPIDERLINT_FORMAT"),
+        flag("--format <format>", `${REPORT_FORMATS.join(", ")}, …`, "human", "SPIDERLINT_FORMAT"),
         flag("--fail-on <level>", "exit 1 at error, warning, info, 0.1–9.9 or never", "error", "SPIDERLINT_FAIL_ON"),
         flag("--unfold", "one finding per page, every URL and location listed", undefined, "SPIDERLINT_FOLD=false"),
         flag("--show-hints", "list hints in human output, not only their count"),
@@ -571,6 +567,12 @@ async function main(argv: string[]): Promise<number> {
     return code;
 }
 
+// The crawler, plugins, stores and rule catalog, imported once a verb runs so --help and --version never load them.
+async function engine() {
+    const [index, plugins, disk, purge, catalog, pages] = await Promise.all([import("./index.ts"), import("./plugins/index.ts"), import("./store/disk.ts"), import("./cache/purge.ts"), import("./rules/catalog.ts"), import("./rules/pages.ts")]);
+    return { ...index, ...plugins, ...disk, ...purge, ...catalog, ...pages };
+}
+
 // One verb over every chosen site, with the exit code main documents.
 async function execute(verb: Command): Promise<number> {
     const values = flagsOf(verb);
@@ -583,8 +585,9 @@ async function execute(verb: Command): Promise<number> {
     const command = verb.name();
     const seeds = verb.args;
     nameSpan(`spiderlint ${command}`);
+    const { explainRule, formatExplanation, formatPresets, formatRules, listPresets, listRules, loadPlugins, NothingStored, PAGE_COLLECTIONS } = await engine();
     try {
-        if (Object.hasOwn(PAGE_COLLECTIONS, command)) return pages(command, values);
+        if (Object.hasOwn(PAGE_COLLECTIONS, command)) return await pages(command, values);
         const { settings: fileSettings, sites } = loadSettings(values.config ?? process.env.SPIDERLINT_CONFIG);
         // Shared settings, then the site’s patch, then environment and flags.
         const configFor = (site: Settings): Config => layered([fileSettings, site, environmentSettings(process.env), flagSettings(values)]);
@@ -640,6 +643,7 @@ async function execute(verb: Command): Promise<number> {
 async function run(verb: Command, targets: string[], bucket: string | undefined, config: Config, values: Flags, observer?: RunObserver): Promise<number> {
     const command = verb.name();
     const isStored = ["crawl", "lint", "show-report"].includes(command);
+    const { audit, crawl, formatNames, formatter, lintStore, loadPlugins, purgeCache, reportStore, warmCache, withSources } = await engine();
     {
         await loadPlugins(config.plugins, config.pluginSettings);
         if (targets.length > 0) config.seeds = targets;
@@ -701,7 +705,8 @@ async function run(verb: Command, targets: string[], bucket: string | undefined,
 }
 
 // Page collection `name`’s shipped catalog as YAML on stdout, or its Markdown pages under --output.
-function pages(name: string, values: Flags): number {
+async function pages(name: string, values: Flags): Promise<number> {
+    const { PAGE_COLLECTIONS } = await engine();
     const format = pick("--format", values.format ?? "yaml", PAGE_FORMATS);
     const lang = values.lang === undefined ? environmentLanguage() : pick("--lang", values.lang, LANGUAGES);
     const t = translator(lang);
@@ -722,6 +727,7 @@ async function facts(command: string, config: Config, store: string | undefined,
     const format = pick("--format", values.format ?? "human", FACT_FORMATS);
     const isAll = command === "export-facts";
     log.debug({ format, isAll, store, picks: values.facts }, "facts export chosen");
+    const { audit, factsStore } = await engine();
     if (config.seeds.length === 0) throw new ConfigError(`${command}: no domain, and org.spiderlint names no targets`);
     const { pages, site } = isAll ? await factsStore(config, store as string) : await audit({ ...config, maxPages: 1, groups: { default: { rules: [] } } }, { observer });
     emit(values.output, formatFacts(pages, site, format, values.facts ?? [], !isAll, paintFor(values)));
