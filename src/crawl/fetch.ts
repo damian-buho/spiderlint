@@ -45,6 +45,17 @@ export function reason(error: unknown): string {
     return error instanceof Error ? (error.cause instanceof Error ? error.cause.message : error.message) : String(error);
 }
 
+// The prefix of a page error whose server reset the HTTP/2 stream instead of answering.
+export const STREAM_RESET = "HTTP/2 stream reset";
+
+// Why a page fetch failed, prefixed `STREAM_RESET` when got reports `ERR_HTTP2_STREAM_ERROR` or Chromium `net::ERR_HTTP2_PROTOCOL_ERROR`.
+export function pageFailure(error: unknown): string {
+    const codes = [error, error instanceof Error ? error.cause : undefined].map((raised) => (raised as { code?: unknown } | undefined)?.code);
+    const isReset = codes.includes("ERR_HTTP2_STREAM_ERROR") || (error instanceof Error && error.message.includes("net::ERR_HTTP2_PROTOCOL_ERROR"));
+    log.debug({ codes, isReset }, "page failure classified");
+    return isReset ? `${STREAM_RESET}: ${reason(error)}` : reason(error);
+}
+
 // One request with timeout and the spiderlint user agent; network errors, 429 and 503 retry, the last failure or a refused address throws.
 export async function fetchRetrying<T>(url: string, consume: (response: Response) => Promise<T>, headers: Record<string, string> = {}, method: "GET" | "HEAD" = "GET"): Promise<Fetched<T>> {
     for (let attempt = 0; ; attempt += 1) {

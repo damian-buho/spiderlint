@@ -13,7 +13,7 @@ import { cookieFacts, dateSkew, earlyHintsHook, redactHeaders, redirectHook, tim
 import type { Facts } from "../facts/types.ts";
 import { log } from "../logger.ts";
 import type { CrawlStorage, Earlier, Frontier, OnPage } from "./frontier.ts";
-import { awaitRetry, MISMATCH, reason, RETRY_STATUS } from "./fetch.ts";
+import { awaitRetry, MISMATCH, pageFailure, RETRY_STATUS } from "./fetch.ts";
 import { admit, guardUrl } from "./network.ts";
 import { width } from "./resources.ts";
 
@@ -58,7 +58,7 @@ function failure(error: Error, source: (Transport & { headers?: Record<string, s
     const received = transferred(source);
     log.debug({ error: error.message, declared, received }, "page failure named");
     if (received !== undefined && received < declared) return `${MISMATCH}: body ended at ${received} of the ${declared} bytes Content-Length declares`;
-    return /content-length/i.test(error.message) ? MISMATCH : reason(error);
+    return /content-length/i.test(error.message) ? MISMATCH : pageFailure(error);
 }
 
 // Hands a request its group renders to the browser before fetching it.

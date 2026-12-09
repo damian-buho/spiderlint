@@ -10,7 +10,7 @@ import { agentHeaders, botAgent, contactHeaders } from "../agent.ts";
 import { redactHeaders } from "../facts/transport.ts";
 import { log } from "../logger.ts";
 import { agentThrough } from "./darknet.ts";
-import { delay, reason } from "./fetch.ts";
+import { delay, reason, STREAM_RESET } from "./fetch.ts";
 import { guardedLookup, isPrivate, PrivateAddress } from "./guard.ts";
 import { admit, pace, patient, type Deadline } from "./network.ts";
 import { robotsFactsOf, type RobotsFor } from "./robots.ts";
@@ -177,4 +177,9 @@ export function wallOf(answer: Pick<Probe, "status" | "headers" | "body">): stri
     if (header("x-amzn-waf-action")) return "aws-waf";
     if (REFUSED.has(answer.status) && header("server").startsWith("akamaighost")) return "akamai";
     return answer.status === 402 ? (edgeOf(answer) ?? "unknown") : undefined;
+}
+
+// A seed’s refusal that carries no wall marks, a 401, 403 or 429 or a reset HTTP/2 stream, as a wall of an unknown edge.
+export function seedWallOf(http: { status: number; error?: string }): string | undefined {
+    return [401, 403, 429].includes(http.status) || http.error?.startsWith(STREAM_RESET) ? "unknown" : undefined;
 }

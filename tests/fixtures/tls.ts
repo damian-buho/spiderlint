@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { spawnSync } from "node:child_process";
+import { constants, createSecureServer, type ServerHttp2Session } from "node:http2";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import type { AddressInfo, Socket } from "node:net";
 import { tmpdir } from "node:os";
@@ -46,4 +47,29 @@ export async function serveTls(alpn = ["h2", "http/1.1"], versions: Pick<TlsOpti
             for (const socket of sockets) socket.destroy();
         });
     return fixture;
+}
+
+// An HTTP/2 server that resets every stream with INTERNAL_ERROR before answering, as some edges refuse a crawler.
+export async function serveStreamReset(): Promise<TlsFixture | undefined> {
+    const pair = certificate();
+    if (!pair) return undefined;
+    const server = createSecureServer({ ...pair, allowHTTP1: false });
+    server.on("stream", (stream) => {
+        stream.on("error", () => {});
+        stream.close(constants.NGHTTP2_INTERNAL_ERROR);
+    });
+    const sessions = new Set<ServerHttp2Session>();
+    server.on("session", (session: ServerHttp2Session) => {
+        sessions.add(session);
+        session.once("close", () => sessions.delete(session));
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    return {
+        origin: `https://localhost:${(server.address() as AddressInfo).port}`,
+        close: () =>
+            new Promise((resolve) => {
+                server.close(() => resolve());
+                for (const session of sessions) session.destroy();
+            }),
+    };
 }

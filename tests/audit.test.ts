@@ -17,6 +17,8 @@ import type { AggregateRule } from "../src/rules/types.ts";
 import { formatHuman } from "../src/report/human.ts";
 import { painter } from "../src/color.ts";
 import { serveFixture, type Fixture } from "./fixtures/server.ts";
+import { serveStreamReset } from "./fixtures/tls.ts";
+import { STREAM_RESET } from "../src/crawl/fetch.ts";
 import { serveOrigin, type Origin } from "./fixtures/origin.ts";
 import { serveFraming, type Framing } from "./fixtures/framing.ts";
 import { log } from "../src/logger.ts";
@@ -276,17 +278,31 @@ describe("audit", () => {
         assert.deepEqual({ ...answer, checked: undefined }, { status: 403, method: "HEAD", walled: "cloudflare", checked: undefined });
     });
 
-    it("stops the crawl at a bot wall and names its edge, and never at a plain 403", async () => {
+    it("stops the crawl at a bot wall and names its edge, at a seed’s plain 403 as unknown, and never at a linked plain 403", async () => {
         const options = { sitemap: false, rules: [], fold: false as const, cacheMode: "off" as const, concurrency: 1 };
         const walled = await audit({ ...options, seeds: [`${site.origin}/walled`] });
-        const forbidden = await audit({ ...options, seeds: [`${site.origin}/forbidden`] });
+        const refused = await audit({ ...options, seeds: [`${site.origin}/forbidden`] });
+        const forbidden = await audit({ ...options, seeds: [`${site.origin}/links-forbidden`], maxDepth: 1 });
         assert.deepEqual(
             walled.pages.map((page) => [page.url.pathname, page.http.walled]),
             [["/walled", "cloudflare"]],
         );
         assert.equal(walled.summary.walled, "cloudflare");
         assert.deepEqual(walled.site.crawl, { complete: false, reason: "walled" });
-        assert.deepEqual([forbidden.pages[0]?.http.status, forbidden.summary.walled, forbidden.site.crawl], [403, undefined, { complete: true }]);
+        assert.deepEqual([refused.pages[0]?.http.status, refused.summary.walled, refused.site.crawl], [403, "unknown", { complete: false, reason: "walled" }]);
+        const linked = forbidden.pages.find((page) => page.url.pathname === "/forbidden");
+        assert.deepEqual([linked?.crawl["discovered-via"], linked?.http.status, forbidden.summary.walled, forbidden.site.crawl], ["link", 403, undefined, { complete: true }]);
+    });
+
+    it("stops the crawl as walled when the seed resets its HTTP/2 stream", async (context) => {
+        const reset = await serveStreamReset();
+        if (!reset) return context.skip("openssl is not on PATH");
+        try {
+            const report = await audit({ seeds: [`${reset.origin}/`], sitemap: false, robots: false, rules: [], fold: false, cacheMode: "off", concurrency: 1, allowPrivate: true });
+            assert.deepEqual([report.pages[0]?.http.error?.startsWith(STREAM_RESET), report.summary.walled, report.site.crawl], [true, "unknown", { complete: false, reason: "walled" }]);
+        } finally {
+            await reset.close();
+        }
     });
 
     it("judges no SEO fact on a page outside 2xx", () => {

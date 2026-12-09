@@ -9,7 +9,7 @@ import { log } from "../logger.ts";
 import { browserCrawler } from "./browser.ts";
 import { Frontier, type CrawlCache, type CrawlResult, type CrawlStorage, type OnPage, type Runnable } from "./frontier.ts";
 import { httpCrawler } from "./http.ts";
-import { wallOf } from "./probe.ts";
+import { seedWallOf, wallOf } from "./probe.ts";
 import { bridgeCrawleeLog } from "./log.ts";
 import type { CrawlerMode, Router } from "./route.ts";
 import { singleOrigin } from "./scope.ts";
@@ -35,7 +35,9 @@ export async function crawlSite(config: Config, onPage: OnPage, cache: CrawlCach
     const frontier = await Frontier.open(config, cache, router);
     // Marks a page a bot wall answered and stops the crawl after it, since asking again only feeds the wall.
     const walling: OnPage = async (facts, body, live) => {
-        const edge = wallOf({ status: facts.http.status, headers: facts.http.headers, body });
+        const isSeed = facts.crawl["discovered-via"] === "seed";
+        const edge = wallOf({ status: facts.http.status, headers: facts.http.headers, body }) ?? (isSeed ? seedWallOf(facts.http) : undefined);
+        log.debug({ url: facts.url.href, isSeed, status: facts.http.status, error: facts.http.error, edge }, "page wall decided");
         if (edge) facts.http.walled = edge;
         await onPage(facts, body, live);
         if (!edge) return;
