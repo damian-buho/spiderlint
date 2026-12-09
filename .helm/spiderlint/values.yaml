@@ -13,7 +13,7 @@ projectfile:
     # primary ref of org.projectfile.sinks
     repository: docker.io/damianbuho/spiderlint
     # identity.version
-    tag: 0.155.2
+    tag: 0.155.3
     digest: ""
   # org.projectfile.deploy.default.server.shape
   shape: scalable
