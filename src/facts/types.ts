@@ -43,13 +43,13 @@ export interface SitemapFileFacts {
     error?: string;
 }
 
-// One off-scope link’s probe answer; status 0 is no answer, `refused` a private address the guard kept closed, `walled` a bot wall answering instead of the page, `excluded` a host `links.exclude` names, `vendor` the edge owning its path.
+// One off-scope link’s probe answer; status 0 is no answer, `refused` a private address the guard kept closed, `walled` the edge whose bot wall answered instead of the page (`true` from an older cache), `excluded` a host `links.exclude` names, `vendor` the edge owning its path.
 export interface LinkFacts {
     status: number;
     method?: "HEAD" | "GET";
     error?: string;
     refused?: true;
-    walled?: true;
+    walled?: string | true;
     excluded?: true;
     vendor?: string;
     // When the answer was probed, as an ISO time.

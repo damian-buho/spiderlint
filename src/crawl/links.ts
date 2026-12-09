@@ -12,15 +12,14 @@ import { darknetOf, isProxyDown, isProxyPage } from "./darknet.ts";
 import { reason } from "./fetch.ts";
 import { PrivateAddress } from "./guard.ts";
 import { until } from "./network.ts";
-import { probe, type Probe } from "./probe.ts";
+import { probe, wallOf, type Probe } from "./probe.ts";
 import { width } from "./resources.ts";
 
 export type ProbeBucket = Bucket<LinkFacts>;
 
-// A Cloudflare challenge, a Cloudflare edge block that never asked the origin, or LinkedIn’s 999: the answer says nothing about the page.
-function isWalled(answer: Probe): boolean {
-    const timing = [answer.headers["server-timing"] ?? []].flat().join(",");
-    return answer.headers["cf-mitigated"] === "challenge" || (answer.status === 403 && /(^|,)\s*cfOrigin;dur=0(,|$)/.test(timing)) || answer.status === 999;
+// The edge whose bot wall answered, or LinkedIn’s 999: the answer says nothing about the page.
+function wallEdge(answer: Probe): string | undefined {
+    return wallOf(answer) ?? (answer.status === 999 ? "linkedin" : undefined);
 }
 
 // A HEAD, then a GET when the server refuses HEAD; a network failure is status 0 with its error, and a darknet proxy that did not answer is excluded, since it says nothing about the link.
@@ -32,9 +31,9 @@ async function probeOne(href: string, config: Pick<Config, "allowPrivate">, sign
         const isSilent = proxy !== undefined && isProxyPage(answer.status, answer.headers);
         log.debug({ url: href, status: answer.status, isSilent }, "external link proxy page");
         if (isSilent) return { status: 0, error: `the proxy answers ${answer.status}` };
-        const isWall = isWalled(answer);
-        log.debug({ url: href, head: head.status, status: answer.status, isWall }, "external link probed");
-        return { status: answer.status, method: head.status === 405 ? "GET" : "HEAD", ...(isWall && { walled: true as const }) };
+        const walled = wallEdge(answer);
+        log.debug({ url: href, head: head.status, status: answer.status, walled }, "external link probed");
+        return { status: answer.status, method: head.status === 405 ? "GET" : "HEAD", ...(walled && { walled }) };
     } catch (error) {
         log.debug({ url: href, error: reason(error) }, "external link unreachable");
         const isUnanswered = proxy !== undefined && isProxyDown(reason(error));
@@ -50,7 +49,7 @@ export function isJudged(answer: LinkFacts): boolean {
 
 // A healthy or walled answer: the only kind worth keeping.
 function isKept(answer: LinkFacts): boolean {
-    return answer.status > 0 && (answer.status < 400 || answer.walled === true);
+    return answer.status > 0 && (answer.status < 400 || Boolean(answer.walled));
 }
 
 // One link’s answer, from `bucket` while fresh and still worth keeping; an excluded host, a vendor path or a darknet with no route is never asked, and only a healthy or walled answer is stored.

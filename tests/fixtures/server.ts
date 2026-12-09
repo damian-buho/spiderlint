@@ -186,6 +186,16 @@ export async function serveFixture(builtFor?: string): Promise<Fixture> {
             response.end('<!DOCTYPE html><html lang="en"><head><title>Just a moment…</title></head><body><a href="/about">About</a></body></html>');
             return;
         }
+        if (pathname === "/datadome-blocked" || pathname === "/datadome-missing") {
+            response.writeHead(pathname === "/datadome-blocked" ? 401 : 404, { "content-type": "text/html; charset=utf-8", "x-dd-b": "1" });
+            response.end();
+            return;
+        }
+        if (pathname === "/akamai-blocked") {
+            response.writeHead(403, { "content-type": "text/html; charset=utf-8", server: "AkamaiGHost" });
+            response.end();
+            return;
+        }
         if (pathname === "/edge-blocked") {
             response.writeHead(403, { "content-type": "text/html; charset=utf-8", "server-timing": "cfEdge;dur=14,cfOrigin;dur=0" });
             response.end('<!DOCTYPE html><html lang="en"><head><title>Forbidden</title></head><body></body></html>');

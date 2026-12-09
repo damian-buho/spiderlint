@@ -187,7 +187,7 @@ describe("audit", () => {
         const bucket = openBucket<LinkFacts>("probes", { cacheMode: "use", cacheTtl: {} }, undefined);
         const href = `${cdn()}/walled`;
         const first = await answerOf(href, { allowPrivate: true, linkExclude: [] }, bucket, new AbortController().signal);
-        assert.deepEqual({ ...first, checked: undefined }, { status: 403, method: "HEAD", walled: true, checked: undefined });
+        assert.deepEqual({ ...first, checked: undefined }, { status: 403, method: "HEAD", walled: "cloudflare", checked: undefined });
         assert.ok(!Number.isNaN(Date.parse(first.checked ?? "")), "the answer says when it was probed");
         const second = await answerOf(href, { allowPrivate: true, linkExclude: [] }, bucket, new AbortController().signal);
         assert.equal(second.cached, true);
@@ -235,7 +235,37 @@ describe("audit", () => {
     it("treats a Cloudflare edge block that never asked the origin as a wall", async () => {
         const bucket = openBucket<LinkFacts>("probes", { cacheMode: "use", cacheTtl: {} }, undefined);
         const answer = await answerOf(`${cdn()}/edge-blocked`, { allowPrivate: true, linkExclude: [] }, bucket, new AbortController().signal);
-        assert.deepEqual({ ...answer, checked: undefined }, { status: 403, method: "HEAD", walled: true, checked: undefined });
+        assert.deepEqual({ ...answer, checked: undefined }, { status: 403, method: "HEAD", walled: "cloudflare", checked: undefined });
+    });
+
+    it("stores DataDome and Akamai walls by edge and still judges a DataDome 404", async () => {
+        const bucket = openBucket<LinkFacts>("probes", { cacheMode: "use", cacheTtl: {} }, undefined);
+        const signal = new AbortController().signal;
+        const hrefs = ["datadome-blocked", "akamai-blocked", "datadome-missing"].map((name) => `${cdn()}/${name}`);
+        const answers = await Promise.all(hrefs.map((href) => answerOf(href, { allowPrivate: true, linkExclude: [] }, bucket, signal)));
+        assert.deepEqual(
+            answers.map((answer) => [answer.status, answer.walled]),
+            [
+                [401, "datadome"],
+                [403, "akamai"],
+                [404, undefined],
+            ],
+        );
+        const rule = builtin["links/external/unreachable"]?.("warning") as AggregateRule | undefined;
+        const page = { url: new URL(`${site.origin}/`), html: { links: { external: hrefs } } } as unknown as Facts;
+        const links = Object.fromEntries(hrefs.map((href, index) => [href, answers[index]]));
+        assert.deepEqual(
+            (rule?.check([page], undefined, { sitemaps: [], links } as unknown as SiteFacts) ?? []).map((finding) => finding.url),
+            [hrefs[2]],
+        );
+    });
+
+    it("still counts a walled answer an older cache stored as true", async () => {
+        const bucket = openBucket<LinkFacts>("probes", { cacheMode: "use", cacheTtl: {} }, undefined);
+        const href = `${cdn()}/forbidden`;
+        await bucket.set(href, { status: 403, method: "HEAD", walled: true, checked: new Date().toISOString() });
+        const answer = await answerOf(href, { allowPrivate: true, linkExclude: [] }, bucket, new AbortController().signal);
+        assert.deepEqual([answer.cached, answer.walled], [true, true]);
     });
 
     it("re-asks a fresh cached broken answer", async () => {
@@ -243,7 +273,7 @@ describe("audit", () => {
         const href = `${cdn()}/walled`;
         await bucket.set(href, { status: 403, method: "HEAD" });
         const answer = await answerOf(href, { allowPrivate: true, linkExclude: [] }, bucket, new AbortController().signal);
-        assert.deepEqual({ ...answer, checked: undefined }, { status: 403, method: "HEAD", walled: true, checked: undefined });
+        assert.deepEqual({ ...answer, checked: undefined }, { status: 403, method: "HEAD", walled: "cloudflare", checked: undefined });
     });
 
     it("stops the crawl at a bot wall and names its edge, and never at a plain 403", async () => {
