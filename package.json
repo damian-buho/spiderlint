@@ -59,7 +59,7 @@
     "doiuse": "6.0.6",
     "eld": "2.1.1",
     "esbuild": "0.28.2",
-    "gettext-parser": "10.0.0",
+    "gettext-parser": "10.0.1",
     "hono": "4.13.23",
     "html-validate": "11.27.0",
     "htmlhint": "1.9.2",
