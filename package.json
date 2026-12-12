@@ -78,7 +78,7 @@
     "playwright": "1.66.0",
     "postcss": "8.5.35",
     "proper-lockfile": "4.1.2",
-    "proxy-chain": "3.0.3",
+    "proxy-chain": "3.0.4",
     "saxes": "6.0.0",
     "sharp": "0.35.6",
     "smol-toml": "1.9.1",
