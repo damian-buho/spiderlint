@@ -2234,6 +2234,15 @@ org:
               - html-validate:standard
             references:
               - https://html-validate.org/rules/area-alt.html
+          - id: html-validate/area-coords
+            severity: error
+            score: "8.0"
+            scope: page
+            rulesets:
+              - html-validate
+              - html-validate:standard
+            references:
+              - https://html-validate.org/rules/area-coords.html
           - id: html-validate/aria-allowed-attr
             severity: error
             score: "8.0"
@@ -2382,6 +2391,16 @@ org:
               - html-validate:standard
             references:
               - https://html-validate.org/rules/deprecated.html
+          - id: html-validate/dialog-name
+            title: Dialogs must have an accessible name so assistive technology can announce what the dialog is about.
+            severity: error
+            score: "8.0"
+            scope: page
+            rulesets:
+              - html-validate
+              - html-validate:a11y
+            references:
+              - https://html-validate.org/rules/dialog-name.html
           - id: html-validate/doctype-html
             title: 'HTML5 documents should use the "html" doctype (short `form`, not legacy string):'
             severity: error
@@ -2945,6 +2964,15 @@ org:
               - html-validate:standard
             references:
               - https://html-validate.org/rules/valid-id.html
+          - id: html-validate/valid-table-headers
+            severity: error
+            score: "8.0"
+            scope: page
+            rulesets:
+              - html-validate
+              - html-validate:standard
+            references:
+              - https://html-validate.org/rules/valid-table-headers.html
           - id: html-validate/void-content
             title: HTML void elements cannot have any content and must not have content or end tag.
             severity: error

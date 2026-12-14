@@ -239,6 +239,7 @@ org:
               - feeds/xslt/deprecated
               - green/page-co2/excessive
               - html-validate/area-alt
+              - html-validate/area-coords
               - html-validate/aria-allowed-attr
               - html-validate/aria-hidden-body
               - html-validate/aria-hidden-html
@@ -255,6 +256,7 @@ org:
               - html-validate/close-attr
               - html-validate/close-order
               - html-validate/deprecated
+              - html-validate/dialog-name
               - html-validate/doctype-html
               - html-validate/doctype-style
               - html-validate/element-case
@@ -315,6 +317,7 @@ org:
               - html-validate/valid-autocomplete
               - html-validate/valid-for
               - html-validate/valid-id
+              - html-validate/valid-table-headers
               - html-validate/void-content
               - html-validate/void-style
               - html-validate/wcag/h30
@@ -1144,6 +1147,7 @@ org:
             description: Markup validity, accessibility and document structure, checked by html-validate
             rules:
               - html-validate/area-alt
+              - html-validate/area-coords
               - html-validate/aria-allowed-attr
               - html-validate/aria-hidden-body
               - html-validate/aria-hidden-html
@@ -1160,6 +1164,7 @@ org:
               - html-validate/close-attr
               - html-validate/close-order
               - html-validate/deprecated
+              - html-validate/dialog-name
               - html-validate/doctype-html
               - html-validate/doctype-style
               - html-validate/element-case
@@ -1220,6 +1225,7 @@ org:
               - html-validate/valid-autocomplete
               - html-validate/valid-for
               - html-validate/valid-id
+              - html-validate/valid-table-headers
               - html-validate/void-content
               - html-validate/void-style
               - html-validate/wcag/h30
@@ -1237,6 +1243,7 @@ org:
               - html-validate/aria-hidden-body
               - html-validate/aria-hidden-html
               - html-validate/aria-label-misuse
+              - html-validate/dialog-name
               - html-validate/empty-heading
               - html-validate/empty-title
               - html-validate/hidden-focusable
@@ -1273,6 +1280,7 @@ org:
             description: Markup that breaks the HTML standard, with no style rules
             rules:
               - html-validate/area-alt
+              - html-validate/area-coords
               - html-validate/aria-label-misuse
               - html-validate/attr-spacing
               - html-validate/attribute-allowed-values
@@ -1304,6 +1312,7 @@ org:
               - html-validate/valid-autocomplete
               - html-validate/valid-for
               - html-validate/valid-id
+              - html-validate/valid-table-headers
               - html-validate/void-content
           - id: htmlhint
             description: "Markup defects htmlhint reports by default: unpaired tags, duplicate IDs and attributes, a missing doctype or title"
