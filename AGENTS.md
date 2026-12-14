@@ -770,6 +770,7 @@ projectfile.yaml
 - `pf-cli` is copied from `PF_CLI_IMAGE`, the fleet’s `org.projectfile.images` declaration named in `build.args`, so the image and the action read a mounted `projectfile.yaml`.
 - Self-test in `test.d/`: audit the bundled fixture site served from inside the container and expect the known findings, once over http and once in Chromium with its config read from a `projectfile.yaml` through `pf-cli`.
 - `make` runs the m6e gates; lint, format, audit, outdated checks and `npm-test` (under `source-is-tested`) come from the node fragment. `NODE_TOOL_IMAGE` follows `B19_NODE_SERIES`, the same series as the base image.
+- `docs/usage.d` is checked by container’s `usage-check-image` in `container-is-tested`, against the built image. Never wire core’s executable `usage-check` into `source-is-tested`: `bin/spiderlint.js` is a node script needing `node` and `node_modules`, and its `PF_CLI_IMAGE` carries neither.
 
 ## Testing
 

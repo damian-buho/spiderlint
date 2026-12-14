@@ -226,10 +226,6 @@ org:
         o9s.vlky.password:
           docker:
             run: m6e-secret-random
-      nodes:
-        source-is-tested:
-          needs:
-            usage-check: true
       tools:
         npm-test:
           set-env:
