@@ -25,7 +25,7 @@ export function attemptsFor(status: number): number {
 
 // Exponential backoff with jitter; a Retry-After in seconds wins, capped at the timeout.
 export function delay(attempt: number, retryAfter?: string): number {
-    const seconds = Number(retryAfter ?? NaN);
+    const seconds = Number(retryAfter);
     return Number.isFinite(seconds) && seconds >= 0 ? Math.min(seconds * 1000, TIMEOUT_MS) : 500 * 2 ** attempt + Math.random() * 250;
 }
 

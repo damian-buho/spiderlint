@@ -6,6 +6,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { logColor, oneLine } from "../src/logger.ts";
 
+const ESCAPE = "\u{1B}";
+
 describe("terminal log line", () => {
     it("keeps message, url and error, and hides the other fields", () => {
         logColor(false);
@@ -30,7 +32,7 @@ describe("terminal log line", () => {
 
     it("colors urls, in the url field and inside the message", () => {
         logColor(true);
-        assert.equal(oneLine({ msg: "failed https://a.test/x", url: "/y" }, "msg"), "failed \u{1B}[36mhttps://a.test/x\u{1B}[39m \u{1B}[36m/y\u{1B}[39m");
+        assert.equal(oneLine({ msg: "failed https://a.test/x", url: "/y" }, "msg"), `failed ${ESCAPE}[36mhttps://a.test/x${ESCAPE}[39m ${ESCAPE}[36m/y${ESCAPE}[39m`);
         logColor(undefined);
     });
 });

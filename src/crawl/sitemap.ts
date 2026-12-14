@@ -52,17 +52,21 @@ function fetchOnce(bucket: SitemapBucket): Fetch {
     };
 }
 
-type Entry = SitemapUrl | { loc: string; originSitemapUrl: null };
+type Entry = SitemapUrl | { loc: string; originSitemapUrl?: undefined };
 
 // Body text, gunzipped when the bytes carry the gzip magic.
 function decode(body: Buffer): string {
     return (body.subarray(0, 2).equals(GZIP) ? gunzipSync(body, { maxOutputLength: MAX_BYTES }) : body).toString("utf8");
 }
 
-// A text/plain or `.txt` file lists one URL per line; anything else parses as XML, nested sitemaps as `originSitemapUrl: null`.
+// A text/plain or `.txt` file lists one URL per line; anything else parses as XML, nested sitemaps as entries without `originSitemapUrl`.
 async function* entries(url: string, contentType: string | undefined, content: string): AsyncGenerator<Entry> {
     const isText = contentType === "text/plain" || new URL(url).pathname.replace(/\.gz$/, "").endsWith(".txt");
-    if (!isText) return yield* parseSitemap([{ type: "raw", content }], undefined, { maxDepth: 0, emitNestedSitemaps: true });
+    if (!isText) {
+        const parsed = parseSitemap([{ type: "raw", content }], undefined, { maxDepth: 0, emitNestedSitemaps: true });
+        for await (const listed of parsed) yield listed.originSitemapUrl === null ? { loc: listed.loc } : listed;
+        return;
+    }
     for (const line of content.split(/\r?\n/)) {
         const loc = line.trim();
         if (URL.canParse(loc)) yield { loc, originSitemapUrl: url };
@@ -108,7 +112,7 @@ async function collect(file: SitemapFileFacts, contentType: string | undefined, 
     const found = entries(file.url, contentType, content);
     for await (const listed of found) {
         const entry = { ...listed, loc: onOrigin(listed.loc, canonical, origin) };
-        if (entry.originSitemapUrl === null) {
+        if (entry.originSitemapUrl === undefined) {
             file.sitemaps += 1;
             const isSameHost = new URL(entry.loc).hostname === new URL(file.url).hostname;
             log[isSameHost ? "debug" : "info"]({ sitemap: file.url, nested: entry.loc, isSameHost }, "nested sitemap found");

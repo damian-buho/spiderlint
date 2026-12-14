@@ -17,8 +17,8 @@ const DETECTIONS = 3;
 const VERDICT_MS = 60_000;
 
 // The html facts a client-side render can change and a rule or the crawl reads.
-function rendered(html: HtmlFacts | undefined): string {
-    const { title, lang, canonical, h1 = [], meta = {}, property = {}, links } = html ?? {};
+function rendered(html: Partial<HtmlFacts> = {}): string {
+    const { title, lang, canonical, h1 = [], meta = {}, property = {}, links } = html;
     return JSON.stringify({ title, lang, canonical, h1, meta, property, internal: links?.internal.toSorted((a, b) => a.localeCompare(b)) });
 }
 

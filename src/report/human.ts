@@ -25,13 +25,14 @@ const PLURAL: Record<string, string> = { rule: "rules", error: "errors", warning
 const ORANGE = "#ff8700";
 const GRADE_TONE: Record<Grade, Style> = { S: "green", A: "green", B: "yellow", C: ORANGE, D: ORANGE, E: "red", F: "red" };
 const MINUS = "\u{2212}";
+const NARROW_NO_BREAK_SPACE = "\u{202F}";
 
 // The locale’s digits and decimal mark, groups split by a narrow no-break space as SI writes them.
 function numberIn(locale = environmentLocale()): NumberFormat {
     return (value, options = {}) =>
         new Intl.NumberFormat(locale, { maximumFractionDigits: 1, ...options })
             .formatToParts(value)
-            .map((part) => (part.type === "group" ? "\u{202F}" : part.value))
+            .map((part) => (part.type === "group" ? NARROW_NO_BREAK_SPACE : part.value))
             .join("");
 }
 

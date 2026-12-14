@@ -569,8 +569,8 @@ const resourceCacheControl: Verdict = (resource) => {
     const isImmutable = /\bimmutable\b/i.test(policy);
     const isHashed = HASHED.test(new URL(resource.url).pathname);
     if (!isServed(resource) || (!isImmutable && !isHashed)) return;
-    const { value, errors } = parseCacheControl(policy);
-    const directives = (value ?? {}) as Record<string, unknown>;
+    const { value = {}, errors } = parseCacheControl(policy);
+    const directives = value as Record<string, unknown>;
     const maxAge = Number(directives["max-age"] ?? 0);
     const isLong = maxAge >= YEAR && !directives["no-cache"] && !directives["no-store"];
     log.debug({ rule: "resources/cache-control/weak", resource: resource.url, isImmutable, isHashed, maxAge, isLong, errors }, "resource cache policy judged");

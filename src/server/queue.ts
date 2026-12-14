@@ -152,7 +152,7 @@ const EXAMPLES = `${PREFIX}:examples`;
 // Makes the finished example its host’s only one; returns the ID of the example it replaced.
 export async function recordExample(redis: Redis, job: ScanJob): Promise<string | undefined> {
     const entry = await recentOf(redis, job);
-    const [[, previous]] = (await redis.multi().hget(EXAMPLES, entry.host).hset(EXAMPLES, entry.host, JSON.stringify(entry)).exec()) as [[unknown, string | null]];
+    const [[, previous]] = (await redis.multi().hget(EXAMPLES, entry.host).hset(EXAMPLES, entry.host, JSON.stringify(entry)).exec()) as [[unknown, string | undefined]];
     const replaced = previous ? (JSON.parse(previous) as Recent).id : undefined;
     log.info({ job: entry.id, host: entry.host, grade: entry.grade, replaced }, "example recorded");
     return replaced === entry.id ? undefined : replaced;
@@ -172,7 +172,7 @@ export async function exampleReports(redis: Redis): Promise<Map<string, Recent>>
 
 // Forgets the example of `host`, returning the ID of the scan it named.
 export async function dropExample(redis: Redis, host: string): Promise<string | undefined> {
-    const [[, previous]] = (await redis.multi().hget(EXAMPLES, host).hdel(EXAMPLES, host).exec()) as [[unknown, string | null]];
+    const [[, previous]] = (await redis.multi().hget(EXAMPLES, host).hdel(EXAMPLES, host).exec()) as [[unknown, string | undefined]];
     const id = previous ? (JSON.parse(previous) as Recent).id : undefined;
     log.info({ host, job: id }, "example dropped");
     return id;

@@ -72,9 +72,9 @@ function messageStrings(findings: Finding[]): { ids: Map<string, string>; byRule
 }
 
 // The rule’s generic fixes, book page and reference, which code scanning shows beside each alert.
-function help(id: string, { fix, extra, docs }: RuleGuide) {
+function help(id: string, { fix, extra = [], docs }: RuleGuide) {
     const page = rulePageUrl(id, "en");
-    const all = [fix, ...(extra ?? [])].filter((text): text is string => text !== undefined).map((text) => fixFor(text));
+    const all = [fix, ...extra].filter((text): text is string => text !== undefined).map((text) => fixFor(text));
     const text = [...all.map((fix) => plainFix(fix).join("\n")), page, docs].filter(Boolean);
     const markdown = [...all, page && `[Documentation](${page})`, docs && `[Reference](${docs})`].filter(Boolean);
     const uri = page ?? docs;

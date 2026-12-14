@@ -73,8 +73,8 @@ function element(node: { target: Path; html: string; xpath?: string[]; ancestry?
 }
 
 // A check axe ran on an element, its related elements included.
-function check({ id, impact, message, data, relatedNodes }: axeCore.CheckResult): AxeCheck {
-    return { id, ...(impact && { impact }), message, ...(data !== null && data !== undefined && { data }), related: (relatedNodes ?? []).map((related) => element(related)) };
+function check({ id, impact, message, data, relatedNodes = [] }: axeCore.CheckResult): AxeCheck {
+    return { id, ...(impact && { impact }), message, ...(data !== null && data !== undefined && { data }), related: relatedNodes.map((related) => element(related)) };
 }
 
 // Everything axe says about one rule’s result on a page, DOM handles dropped.

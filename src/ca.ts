@@ -14,8 +14,7 @@ const CA_DIRECTORIES = ["/etc/ssl/certs", "/etc/pki/tls/certs", "/etc/pki/ca-tru
 function pemBlocks(text: string): string[] {
     const blocks: string[] = [];
     const re = /-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/g;
-    let match: RegExpExecArray | null;
-    while ((match = re.exec(text)) !== null) blocks.push(match[0]);
+    for (let match = re.exec(text); match !== null; match = re.exec(text)) blocks.push(match[0]);
     return blocks;
 }
 

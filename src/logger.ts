@@ -64,8 +64,8 @@ const toStderr = (text: string): void => void process.stderr.write(text);
 const output: { print: (text: string) => void } = { print: toStderr };
 
 // Prints entries through `print` while a status line draws; undefined writes them straight to stderr again.
-export function printAbove(print: ((text: string) => void) | undefined): void {
-    output.print = print ?? toStderr;
+export function printAbove(print: (text: string) => void = toStderr): void {
+    output.print = print;
 }
 
 // Stderr under the status line, which each entry prints above.

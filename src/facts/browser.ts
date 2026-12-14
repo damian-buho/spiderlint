@@ -77,7 +77,7 @@ export async function redirectFacts(request: Request): Promise<HttpFacts["redire
 }
 
 // The address Chromium connected to, with the family Node’s sockets report.
-export function remoteFacts(address: { ipAddress: string } | null): HttpFacts["remote"] {
+export function remoteFacts(address: { ipAddress: string } | undefined): HttpFacts["remote"] {
     if (!address) return undefined;
     const ip = address.ipAddress.replaceAll(/^\[|\]$/g, "");
     const version = isIP(ip);
@@ -90,7 +90,7 @@ function protocolName(protocol: string): string {
 }
 
 // A navigation Chromium completed was authorized; cipher, ALPN and fingerprint stay absent, the protocol does not say them.
-export function tlsFacts(details: Security | null, now = Date.now()): TlsFacts | undefined {
+export function tlsFacts(details: Security | undefined, now = Date.now()): TlsFacts | undefined {
     if (!details?.protocol) return undefined;
     const notBefore = details.validFrom === undefined ? undefined : new Date(details.validFrom * 1000).toISOString();
     const notAfter = details.validTo === undefined ? undefined : new Date(details.validTo * 1000).toISOString();

@@ -58,8 +58,8 @@ export function combine(policies: Directives[]): Directives | undefined {
 }
 
 // Policy texts of one header, which may repeat or join several with a comma.
-function texts(value: string | string[] | undefined): string[] {
-    return [value ?? []]
+function texts(value: string | string[] = []): string[] {
+    return [value]
         .flat()
         .flatMap((line) => line.split(","))
         .filter((text) => text.trim());

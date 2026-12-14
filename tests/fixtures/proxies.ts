@@ -31,7 +31,7 @@ export async function serveHttpProxy(): Promise<Proxy> {
 async function read(socket: Socket, size: number): Promise<Buffer> {
     let buffered = Buffer.alloc(0);
     while (buffered.length < size) {
-        const chunk = (socket.read(size - buffered.length) as Buffer | null) ?? (await once(socket, "readable"), Buffer.alloc(0));
+        const chunk = (socket.read(size - buffered.length) as Buffer | undefined) ?? (await once(socket, "readable"), Buffer.alloc(0));
         buffered = Buffer.concat([buffered, chunk]);
     }
     return buffered;

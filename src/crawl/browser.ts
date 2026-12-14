@@ -82,8 +82,8 @@ interface Observation {
 async function readTransport(response: Response): Promise<Transport> {
     try {
         const [headers, address, security] = await Promise.all([response.headersArray(), response.serverAddr(), response.securityDetails()]);
-        const tls = tlsFacts(security);
-        return { headers: headerFacts(headers), remote: remoteFacts(address), ...(tls && { tls }), ...(security?.protocol && { security: security.protocol }) };
+        const tls = tlsFacts(security ?? undefined);
+        return { headers: headerFacts(headers), remote: remoteFacts(address ?? undefined), ...(tls && { tls }), ...(security?.protocol && { security: security.protocol }) };
     } catch (error) {
         log.warn({ url: response.url(), error: String(error) }, "document transport unreadable");
         return { headers: {} };
@@ -213,7 +213,7 @@ class Crawler extends PlaywrightCrawler {
         this.#observations = observations;
     }
 
-    protected override async _navigationHandler(context: PlaywrightCrawlingContext, gotoOptions: PlaywrightDirectNavigationOptions): Promise<Response | null> {
+    protected override async _navigationHandler(context: PlaywrightCrawlingContext, gotoOptions: PlaywrightDirectNavigationOptions) {
         try {
             return await super._navigationHandler(context, gotoOptions);
         } catch (error) {
@@ -362,7 +362,7 @@ export async function installBrowser(name: BrowserName): Promise<void> {
             clearTimeout(timer);
             resolve(-1);
         });
-        child.once("close", (status: number | null = -1) => {
+        child.once("close", (status) => {
             clearTimeout(timer);
             resolve(status === null ? -1 : status);
         });

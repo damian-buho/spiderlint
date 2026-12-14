@@ -72,8 +72,8 @@ function served(pages: Facts[]): Served[] {
 // `immutable`, or the longer of `max-age` and `s-maxage` past the threshold; `no-cache` and `no-store` revalidate, and a broken header is another rule’s.
 function lifetime(policy: string, threshold: number): "immutable" | "long" | undefined {
     if (!policy) return undefined;
-    const { value, errors } = parseCacheControl(policy);
-    const directives = (value ?? {}) as Record<string, unknown>;
+    const { value = {}, errors } = parseCacheControl(policy);
+    const directives = value as Record<string, unknown>;
     if (errors.length > 0 || directives["no-cache"] !== undefined || directives["no-store"] !== undefined) return undefined;
     if (directives.immutable !== undefined) return "immutable";
     return Math.max(Number(directives["max-age"] ?? 0), Number(directives["s-maxage"] ?? 0)) > threshold ? "long" : undefined;

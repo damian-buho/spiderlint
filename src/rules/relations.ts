@@ -32,8 +32,8 @@ const internalNofollow: Make = (severity) => ({
 });
 
 // The `expect` of `links/external-rel/missing`: `[region:]host glob` → the rel tokens a link to a matching host, inside that region when named, carries.
-function policyOf(expect: unknown): { region?: string; isMatch: picomatch.Matcher; tokens: string[] }[] {
-    const entries = Object.entries((expect ?? {}) as Record<string, unknown>);
+function policyOf(expect: unknown = {}): { region?: string; isMatch: picomatch.Matcher; tokens: string[] }[] {
+    const entries = Object.entries(expect as Record<string, unknown>);
     return entries.map(([key, tokens]) => {
         const list = [tokens].flat();
         const [region, glob] = key.includes(":") ? (key.split(":", 2) as [string, string]) : [undefined, key];
@@ -64,7 +64,7 @@ const externalRelation: Make = (severity, expect) => {
             const links = page.html.links;
             const scopes: [string | undefined, [string, string[]][]][] = [
                 [undefined, links.external.map((href) => [href, links.rel?.[href] ?? []])],
-                ...new Set(policy.flatMap(({ region }) => region ?? [])).values().map((region): [string, [string, string[]][]] => [region, Object.entries(links.regions?.[region] ?? {})]),
+                ...new Set(policy.flatMap(({ region }) => (region === undefined ? [] : [region]))).values().map((region): [string, [string, string[]][]] => [region, Object.entries(links.regions?.[region] ?? {})]),
             ];
             for (const [region, hrefs] of scopes) {
                 for (const [href, carried] of hrefs) {

@@ -201,7 +201,7 @@ function runPfCli(document: string, path = SUBTREE): { raw?: unknown; error?: st
 
 // No pf-cli: the file itself is parsed and its org.spiderlint key read directly.
 function readPlainYaml(document: string): unknown {
-    const parsed = parseYaml(readFileSync(document, "utf8")) as { org?: { spiderlint?: unknown } } | null;
+    const parsed = parseYaml(readFileSync(document, "utf8")) as { org?: { spiderlint?: unknown } } | undefined;
     return parsed?.org?.spiderlint ?? {};
 }
 
@@ -213,7 +213,7 @@ export function stanceOf(granted: unknown): Stance | undefined {
 // `org.projectfile.ai.content-signals` through pf-cli, so includes count, else from the file itself.
 function declaredStance(document: string): Stance | undefined {
     const result = runPfCli(document, AI_SIGNALS);
-    const granted = result ? result.raw : (parseYaml(readFileSync(document, "utf8")) as { org?: { projectfile?: { ai?: Record<string, unknown> } } } | null)?.org?.projectfile?.ai?.["content-signals"];
+    const granted = result ? result.raw : (parseYaml(readFileSync(document, "utf8")) as { org?: { projectfile?: { ai?: Record<string, unknown> } } } | undefined)?.org?.projectfile?.ai?.["content-signals"];
     const stance = stanceOf(granted);
     log.debug({ document, error: result?.error, stance }, "declared content signals read");
     return stance;

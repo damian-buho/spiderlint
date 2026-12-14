@@ -131,7 +131,7 @@ async function walk(page: Page, url: string): Promise<KeyboardFacts> {
     let [complete, still, trap] = [false, 0, undefined as string | undefined];
     for (let press = 0; press < limit; press += 1) {
         await page.keyboard.press("Tab");
-        const stop = (await page.evaluate(INSPECT)) as Seen | null;
+        const stop = (await page.evaluate(INSPECT)) as Seen | undefined;
         if (!stop) {
             complete = stops.length > 0;
             if (complete) break;

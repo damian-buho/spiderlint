@@ -8,6 +8,8 @@ export type NumberFormat = (value: number, options?: Intl.NumberFormatOptions) =
 // A fact’s unit as `Intl` names it; a count has none.
 type Unit = "byte" | "millisecond" | "gram" | "second";
 
+const NO_BREAK_SPACE = "\u{A0}";
+
 const BYTE_UNITS: [number, string][] = [
     [1e9, "gigabyte"],
     [1e6, "megabyte"],
@@ -81,7 +83,7 @@ export function isLabelled(path: string): boolean {
 
 // A number written with its unit, the spaces no-break so a line never parts them.
 export function glued(text: string): string {
-    return text.replaceAll(" ", "\u{A0}");
+    return text.replaceAll(" ", () => NO_BREAK_SPACE);
 }
 
 // Seconds in the largest unit they reach, from days down.

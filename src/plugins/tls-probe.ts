@@ -23,7 +23,7 @@ const SCAN_MS = 180_000;
 const available = new Map<string, Promise<boolean>>();
 
 interface Run {
-    code: number | null;
+    code: number | undefined;
     output: string;
 }
 
@@ -43,7 +43,7 @@ function openssl(parameters: string[], input: string, signal: AbortSignal): Prom
             output += chunk.toString("utf8");
         });
         child.on("error", reject);
-        child.on("close", (code) => resolve({ code, output }));
+        child.on("close", (code) => resolve({ code: code ?? undefined, output }));
         child.stdin.end(input);
     });
 }

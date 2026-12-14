@@ -86,7 +86,7 @@ export function capped(source: Readable, max: number): Capped {
         const response = completed(source);
         log.debug({ error: error.message, isComplete: response !== undefined, seen }, "body stream failed");
         if (!response) return stream.destroy(error);
-        const rest = (response.read() as Buffer | null) ?? Buffer.alloc(0);
+        const rest = (response.read() as Buffer | undefined) ?? Buffer.alloc(0);
         if (unzip) return void unzip.end(rest);
         take(rest);
         stream.end();

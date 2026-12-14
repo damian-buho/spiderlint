@@ -25,6 +25,9 @@ import { log } from "../src/logger.ts";
 import { isOwnClock } from "../src/rules/clock.ts";
 import type { RunEvent, RunState } from "../src/run.ts";
 
+const ESCAPE = "\u{1B}";
+const NO_BREAK_SPACE = "\u{A0}";
+
 const GROUPS = {
     posts: { match: ["/posts/**"], rules: ["seo"] },
     tags: { match: ["re:^/tags/[a-z]$"], rules: ["seo"] },
@@ -457,7 +460,7 @@ describe("audit", () => {
 
     it("colors severities when painted, and matches the plain text once styles are stripped", () => {
         const text = formatHuman(report, painter(process.stdout, true));
-        assert.ok(text.includes("\u{1B}[31merror   7.4\u{1B}[39m"), text);
+        assert.ok(text.includes(`${ESCAPE}[31merror   7.4${ESCAPE}[39m`), text);
         assert.equal(stripVTControlCharacters(text), formatHuman(report));
     });
 
@@ -470,8 +473,8 @@ describe("audit", () => {
         const lines = formatHuman(bundledReport, undefined, false, "en").split("\n");
         const start = lines.findIndex((line) => line.includes("http/csp/missing"));
         assert.deepEqual(lines.slice(start - 1, start + 5), ["pages (3)", "  warning 5.0 http/csp/missing — 2 pages: csp is absent", "          /x", "          /y", "  warning 5.0 http/csp/missing — csp is weak", "          /z"]);
-        assert.deepEqual(lines.slice(1, 7), ["pages      3 (3 × 200)", "size       0\u{A0}byte", "time       0\u{A0}sec", "rules      1", "checks     0 of 0 passed", "findings   3 (0 errors, 3 warnings, 0 info)"]);
-        assert.deepEqual(formatHuman(bundledReport, undefined, false, "es").split("\n").slice(2, 4), ["size       0\u{A0}B", "time       0\u{A0}s"]);
+        assert.deepEqual(lines.slice(1, 7), ["pages      3 (3 × 200)", `size       0${NO_BREAK_SPACE}byte`, `time       0${NO_BREAK_SPACE}sec`, "rules      1", "checks     0 of 0 passed", "findings   3 (0 errors, 3 warnings, 0 info)"]);
+        assert.deepEqual(formatHuman(bundledReport, undefined, false, "es").split("\n").slice(2, 4), [`size       0${NO_BREAK_SPACE}B`, `time       0${NO_BREAK_SPACE}s`]);
         const previous = { started: "2026-09-24T12:00:00Z", findings: { total: 5, error: 1, warning: 3, info: 1, hint: 0 } };
         const progressed = formatHuman({ ...bundledReport, summary: { ...bundledReport.summary, previous } }).split("\n");
         assert.match(progressed.find((line) => line.startsWith("findings")) ?? "", /^findings {3}3 \u{2212}2 \(0 errors \u{2212}1, 3 warnings, 0 info \u{2212}1\) since .+$/u);

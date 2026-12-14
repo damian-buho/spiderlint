@@ -71,8 +71,8 @@ export interface Consumed {
 export type ResourceBucket = Bucket<Stored<Consumed>>;
 
 // The media type of a content-type header, lower-cased.
-function mediaType(raw: string | string[] | null = ""): string {
-    const text: string | string[] | null = raw;
+function mediaType(raw: string | string[] | undefined = ""): string {
+    const text: string | string[] | undefined = raw;
     return (
         String(text ?? "")
             .split(";", 1)[0]
@@ -88,7 +88,7 @@ function readers(extractors: ResourceExtractor[], status: number, contentType: s
 
 // Counts the body, and hands it whole to each extractor that reads its type.
 async function consume(url: string, response: Response, max: number, extractors: ResourceExtractor[], cache: ExtractorCache): Promise<Consumed> {
-    const contentType = mediaType(response.headers.get("content-type"));
+    const contentType = mediaType(response.headers.get("content-type") ?? undefined);
     const { bytes, body } = await drain(response, max, readers(extractors, response.status, contentType).length > 0);
     return extractBody(url, response.status, contentType, bytes, body, max, extractors, cache);
 }

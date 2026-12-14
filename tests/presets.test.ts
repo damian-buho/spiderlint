@@ -564,8 +564,8 @@ describe("presets", () => {
 });
 
 // The paths of the pages a site rule's findings list.
-function paths(findings: ReturnType<AggregateRule["check"]>): string[] {
-    return (findings ?? []).flatMap((finding) => finding.urls ?? []).map((url) => new URL(url).pathname);
+function paths(findings: ReturnType<AggregateRule["check"]> = []): string[] {
+    return findings.flatMap((finding) => finding.urls ?? []).map((url) => new URL(url).pathname);
 }
 
 describe("url shape across pages", () => {

@@ -330,8 +330,8 @@ const encodings: SiteExtractor = {
 };
 
 // A header’s first value, if any.
-function first(value: string | string[] | undefined): string | undefined {
-    return [value ?? []].flat()[0];
+function first(value: string | string[] = []): string | undefined {
+    return [value].flat()[0];
 }
 
 // The crawled seed page, else `/` fetched once, asked again with the validator it answered with.

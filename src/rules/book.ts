@@ -15,7 +15,7 @@ interface Link {
 
 // The book’s root URL: the preferred `links[]` entry of type `documentation` in the shipped projectfile, else the first.
 export function bookRoot(text: string): string | undefined {
-    const links = ((parse(text) as { links?: Link[] } | null)?.links ?? []).filter((link) => link.type === "documentation" && link.url);
+    const links = ((parse(text) as { links?: Link[] } | undefined)?.links ?? []).filter((link) => link.type === "documentation" && link.url);
     const chosen = links.find((link) => link.preferred) ?? links[0];
     return chosen?.url?.replace(/\/?$/, "/");
 }

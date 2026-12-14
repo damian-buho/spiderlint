@@ -78,14 +78,14 @@ function flag(flags: string, text: string, fallback?: string, environment?: stri
 
 // A flag that collects every value it is given.
 function repeatable(flags: string, text: string, fallback?: string, environment?: string): Option {
-    return flag(flags, text, fallback, environment).argParser((value: string, previous?: string[]) => [...(previous ?? []), value]);
+    return flag(flags, text, fallback, environment).argParser((value: string, previous: string[] = []) => [...previous, value]);
 }
 
 // A severity override flag, recorded in argv order.
 function severity(name: Severity, text: string): Option {
-    return flag(`--${name} <ids>`, text, undefined, `SPIDERLINT_OVERRIDE_${name.toUpperCase()}`).argParser((value: string, previous?: string[]) => {
+    return flag(`--${name} <ids>`, text, undefined, `SPIDERLINT_OVERRIDE_${name.toUpperCase()}`).argParser((value: string, previous: string[] = []) => {
         overrideOrder.push([name, value]);
-        return [...(previous ?? []), value];
+        return [...previous, value];
     });
 }
 

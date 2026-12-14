@@ -188,8 +188,8 @@ function trustedOf(entries: string[]): BlockList {
 }
 
 // A parsed document as settings; any violation throws ConfigError naming its path.
-export function settingsOf(raw: unknown): ServerSettings {
-    const document = raw ?? {};
+export function settingsOf(raw: unknown = {}): ServerSettings {
+    const document = raw;
     if (!validate(document)) throw new ConfigError((validate.errors ?? []).map((error) => describe(error, "server")).join("; "));
     const value = document as Record<string, unknown> & {
         page?: { directory?: string; assets?: string };

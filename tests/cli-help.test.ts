@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 import { serveFixture, type Fixture } from "./fixtures/server.ts";
 import { spiderlint, spiderlintWith, parsed, ruleIdsOf } from "./fixtures/cli.ts";
 
+const ESCAPE = "\u{1B}";
+
 describe("cli-help", () => {
     let site: Fixture;
     let directory: string;
@@ -29,9 +31,9 @@ describe("cli-help", () => {
         const forced = await spiderlint(directory, "--help", "--color");
         const detected = await spiderlint(directory, "--help");
         const disabled = await spiderlint(directory, "--help", "--color", "--no-color");
-        assert.ok(forced.stdout.includes("\u{1B}[1mUsage:"));
-        assert.ok(!detected.stdout.includes("\u{1B}"));
-        assert.ok(!disabled.stdout.includes("\u{1B}"));
+        assert.ok(forced.stdout.includes(`${ESCAPE}[1mUsage:`));
+        assert.ok(!detected.stdout.includes(ESCAPE));
+        assert.ok(!disabled.stdout.includes(ESCAPE));
     });
 
     it("shows grouped commands, tool-wide options and exit codes on the main screen, one command’s sections on its own", async () => {

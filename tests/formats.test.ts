@@ -18,8 +18,13 @@ import type { Finding } from "../src/rules/types.ts";
 import { parseCsv } from "./fixtures/csv.ts";
 import { serveFixture, type Fixture } from "./fixtures/server.ts";
 
+const ESCAPE = "\u{1B}";
+const BELL = "\u{7}";
+const RIGHT_TO_LEFT_OVERRIDE = "\u{202E}";
+const NO_BREAK_SPACE = "\u{A0}";
+
 const GROUPS = { posts: { match: ["/posts/**"], rules: ["seo"] }, default: { rules: ["seo", "links"] } };
-const HOSTILE: Finding = { rule: "seo/title", severity: "warning", scope: "page", url: "https://a.test/", message: "title \u{1B}]8;;https://evil.test\u{7}x\n  error   forged \u{202E}evil", locations: ["1:1 title \u{1B}[2J"] };
+const HOSTILE: Finding = { rule: "seo/title", severity: "warning", scope: "page", url: "https://a.test/", message: `title ${ESCAPE}]8;;https://evil.test${BELL}x\n  error   forged ${RIGHT_TO_LEFT_OVERRIDE}evil`, locations: [`1:1 title ${ESCAPE}[2J`] };
 const TRICKY: Finding = { rule: "seo/title", severity: "warning", scope: "page", url: "https://a.test/?q=<&>", message: 'says "hi", twice', locations: ["3:7 title <title>", "9:1 h1 <h1>"] };
 
 interface Element {
@@ -80,7 +85,7 @@ describe("formatCheckstyle and formatCsv", () => {
     it("human, agent and checkstyle show site controls as escapes", () => {
         const hostile = { ...report, findings: [HOSTILE] };
         for (const text of [formatHuman(hostile), formatAgent(hostile), formatCheckstyle(hostile)]) {
-            for (const control of ["\u{1B}", "\u{7}", "\u{202E}"]) assert.ok(!text.includes(control), JSON.stringify(control));
+            for (const control of [ESCAPE, BELL, RIGHT_TO_LEFT_OVERRIDE]) assert.ok(!text.includes(control), JSON.stringify(control));
             assert.ok(text.includes(String.raw`title \u{1b}]8;;https://evil.test\u{7}x\u{a}  error   forged \u{202e}evil`));
         }
         assert.ok(formatHuman(hostile).includes(String.raw`at 1:1 title \u{1b}[2J`));
@@ -187,9 +192,9 @@ describe("formatHtml", () => {
         const image = "https://cdn.test/hero.webp";
         const heavy: Finding = { rule: "images/weight/large", severity: "warning", scope: "site", url: image, message: "a webp image is above the weight limit", data: { [image]: { size: { fact: "http.size.body", value: 912_000 }, limit: { fact: "http.size.body", value: 200_000 } } }, urls: [`${site.origin}/a`] };
         const input = { ...report, findings: [heavy] };
-        assert.ok(formatHtml(input, undefined, false, "en").includes(`>https://cdn.test/hero.webp</a><span class="data">size: 912\u{A0}kB · limit: 200\u{A0}kB</span>`), "html names size and limit");
-        assert.ok(formatHuman(input, undefined, false, "en").split("\n").includes("          https://cdn.test/hero.webp  size: 912\u{A0}kB  limit: 200\u{A0}kB"), "human names size and limit");
-        assert.ok(formatHtml(input, undefined, false, "es").includes(`<span class="data">tamaño: 912\u{A0}kB · límite: 200\u{A0}kB</span>`), "html translates the value names");
+        assert.ok(formatHtml(input, undefined, false, "en").includes(`>https://cdn.test/hero.webp</a><span class="data">size: 912${NO_BREAK_SPACE}kB · limit: 200${NO_BREAK_SPACE}kB</span>`), "html names size and limit");
+        assert.ok(formatHuman(input, undefined, false, "en").split("\n").includes(`          https://cdn.test/hero.webp  size: 912${NO_BREAK_SPACE}kB  limit: 200${NO_BREAK_SPACE}kB`), "human names size and limit");
+        assert.ok(formatHtml(input, undefined, false, "es").includes(`<span class="data">tamaño: 912${NO_BREAK_SPACE}kB · límite: 200${NO_BREAK_SPACE}kB</span>`), "html translates the value names");
     });
 
     it("lists one flat card per finding, errors first and the highest impact first within a level, whole-site scope without a page list, and no group heading for default alone", () => {
@@ -307,7 +312,7 @@ describe("formatHtml", () => {
     it("names each labelled statistic by its translated label with the path on hover, leaves an unlabelled one out and shows a duration without a total", () => {
         const stats = { "http.size.body": { count: 2, min: 1500, median: 2000, p95: 2500, max: 2500, total: 4000 }, "html.text": { count: 2, min: 1, median: 2, p95: 3, max: 3, total: 4 }, "http.parsed.strict-transport-security.value.max-age": { count: 2, min: 300, median: 300, p95: 31_536_000, max: 31_536_000 } };
         const html = formatHtml({ ...report, summary: { ...report.summary, stats } }, undefined, false, "es");
-        assert.ok(html.includes('<td><span title="http.size.body">Tamaño de la página</span></td><td>2</td><td>1,5\u{A0}kB</td>'), html);
+        assert.ok(html.includes(`<td><span title="http.size.body">Tamaño de la página</span></td><td>2</td><td>1,5${NO_BREAK_SPACE}kB</td>`), html);
         assert.ok(!html.includes("html.text"));
         assert.ok(html.includes("max-age de HSTS") && html.includes("<td>–</td></tr>"), "no total for a configured limit");
     });

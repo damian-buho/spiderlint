@@ -46,7 +46,7 @@ export function ordered(findings: Finding[], pages: number, sort: Sort = "severi
 function where(same: Finding[], origin: string): string[] {
     const finding = same[0] as Finding;
     const named = (url: string, owner: Finding) => [relative(url, origin), ...valuesAt(owner, url, inEnglish).map((value) => relative(value, origin))].join(": ");
-    const at = (url: string, locations: string[] | undefined, owner = finding) => [`- ${named(url, owner)}`, ...(locations ?? []).map((location) => `  - at ${location}`)];
+    const at = (url: string, locations: string[] = [], owner = finding) => [`- ${named(url, owner)}`, ...locations.map((location) => `  - at ${location}`)];
     if (finding.occurrences !== undefined) {
         const pages = finding.sampled === undefined ? `${finding.occurrences} pages` : `${finding.occurrences} of ${finding.sampled} sampled pages`;
         return [`Where: ${pages} ${finding.groups ? `in groups ${finding.groups.join(", ")}` : `of group ${finding.group}`} (${Math.round((finding.coverage ?? 0) * 100)} %), for example:`, ...(finding.samples ?? []).flatMap((url) => at(url, finding.sampleLocations?.[url]))];

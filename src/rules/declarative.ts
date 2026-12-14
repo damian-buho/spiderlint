@@ -89,13 +89,13 @@ function isSitePath(path: string): boolean {
 }
 
 // The `when` entries a site-wide guard reads.
-function siteWhen(when: Record<string, unknown> | undefined): Record<string, unknown> {
-    return Object.fromEntries(Object.entries(when ?? {}).filter(([path]) => isSitePath(path)));
+function siteWhen(when: Record<string, unknown> = {}): Record<string, unknown> {
+    return Object.fromEntries(Object.entries(when).filter(([path]) => isSitePath(path)));
 }
 
 // A `when` entry is a constant to equal, or a schema object the fact must satisfy.
-function guard(id: string, when: Record<string, unknown> | undefined): Guard {
-    const tests = Object.entries(when ?? {}).map(([path, expected]) => {
+function guard(id: string, when: Record<string, unknown> = {}): Guard {
+    const tests = Object.entries(when).map(([path, expected]) => {
         const test = typeof expected === "object" && expected !== null ? ajv.compile(expected) : (actual: unknown) => actual === expected;
         return { path, expected, test };
     });
@@ -208,8 +208,8 @@ function compileSubject(id: string, spec: RuleSpec, fact: string, subject: NonNu
 }
 
 // The hint for the first service the subject’s `stack` names, if the rule has one for it.
-function hintFor(hints: Record<string, string> | undefined, stack: unknown): { service: string; text: string } | undefined {
-    const names = Object.values((stack ?? {}) as Record<string, { name: string }>).map((entry) => entry.name);
+function hintFor(hints: Record<string, string> | undefined, stack: unknown = {}): { service: string; text: string } | undefined {
+    const names = Object.values(stack as Record<string, { name: string }>).map((entry) => entry.name);
     const service = names.find((name) => hints?.[name] !== undefined);
     return service && hints ? { service, text: hints[service] as string } : undefined;
 }

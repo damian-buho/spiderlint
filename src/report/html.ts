@@ -161,10 +161,10 @@ function items(t: Translator, values: string[]): string {
 }
 
 // Locations under what they locate, as code.
-function locations(t: Translator, found: string[] | undefined): string {
+function locations(t: Translator, found: string[] = []): string {
     return items(
         t,
-        (found ?? []).map((location) => `<code>${escape(location)}</code>`),
+        found.map((location) => `<code>${escape(location)}</code>`),
     );
 }
 

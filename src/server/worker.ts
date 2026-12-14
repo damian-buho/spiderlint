@@ -50,7 +50,7 @@ function parsed(line: string): { level?: number; error?: string } {
 }
 
 // The last error a runner logged, else the meaning of its exit code.
-function reasonOf(code: number | null, tail: string[], isTimedOut: boolean, scanTimeout: number): string {
+function reasonOf(code: number | undefined, tail: string[], isTimedOut: boolean, scanTimeout: number): string {
     if (isTimedOut) return `the scan exceeded ${scanTimeout} s`;
     const logged = tail.map((line) => parsed(line)).findLast((entry) => (entry.level ?? 0) >= 50);
     return [EXITS[code ?? 4] ?? `the scan exited with ${code}`, logged?.error].filter(Boolean).join(": ");
@@ -163,7 +163,7 @@ async function runScan(job: ScanJob, redis: Redis, server: ServerSettings): Prom
         store(line);
     });
     child.stdin?.end(JSON.stringify({ url, settings, deny, via, "content-signals": signals, crawlDeadline: Math.floor(scanTimeout * CRAWL_SHARE), analysisDeadline: Math.floor(scanTimeout * ANALYSIS_SHARE), previewBy, trace: traceCarrier() }));
-    const [code, signal] = await new Promise<[number | null, NodeJS.Signals | null]>((resolve) => child.once("close", (exitCode, exitSignal) => resolve([exitCode, exitSignal])));
+    const [code, signal] = await new Promise<[number | undefined, NodeJS.Signals | undefined]>((resolve) => child.once("close", (exitCode, exitSignal) => resolve([exitCode ?? undefined, exitSignal ?? undefined])));
     clearTimeout(timer);
     killGroup(child, "runner exited");
     if (progress.held) store(progress.held);
