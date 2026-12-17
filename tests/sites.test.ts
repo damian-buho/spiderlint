@@ -30,12 +30,13 @@ describe("origin preset", () => {
     let trace: Origin;
     let entry: Origin;
     let twin: Origin;
+    let flip: Origin;
 
     before(async () => {
-        [site, soft, trace, entry, twin] = await Promise.all([serveFixture(), serveOrigin("soft"), serveOrigin("trace"), serveOrigin("entry"), serveOrigin("twin")]);
+        [site, soft, trace, entry, twin, flip] = await Promise.all([serveFixture(), serveOrigin("soft"), serveOrigin("trace"), serveOrigin("entry"), serveOrigin("twin"), serveOrigin("flip")]);
     });
 
-    after(() => Promise.all([site.close(), soft.close(), trace.close(), entry.close(), twin.close()]));
+    after(() => Promise.all([site.close(), soft.close(), trace.close(), entry.close(), twin.close(), flip.close()]));
 
     // The entry-variant findings of a run seeded on `host` of the `entry` fixture.
     async function entryRules(host: string): Promise<string[]> {
@@ -59,6 +60,17 @@ describe("origin preset", () => {
         assert.match(report.findings.find((finding) => finding.rule === "origin/compression/missing")?.message ?? "", /only with “gzip”; offer br, zstd and gzip/);
         assert.equal(report.findings.find((finding) => finding.rule === "origin/compression/missing")?.data?.[soft.origin]?.missing, "br, zstd");
         assert.match(report.findings.find((finding) => finding.rule === "origin/soft-404/present")?.message ?? "", /answers 200/);
+        assert.deepEqual(report.site.origins?.[soft.origin]?.revalidation, { url: `${soft.origin}/`, status: 200, validator: "etag", repeat: 200, retried: true });
+    });
+
+    it("does not fault a page whose validator changed during the audit", async () => {
+        const report = await audit({ seeds: [`${flip.origin}/`], rules: ["origin"], cacheMode: "off" });
+        assert.equal(
+            report.findings.some((finding) => finding.rule === "origin/revalidation/broken"),
+            false,
+        );
+        assert.deepEqual(report.site.origins?.[flip.origin]?.revalidation, { url: `${flip.origin}/`, status: 200, validator: "etag", repeat: 304, retried: true });
+        assert.ok(flip.requested.filter((pathname) => pathname === "/").length >= 3, "the changed page is fetched again before the retry");
     });
 
     it("finds a stack trace on the not-found page and an entry that leaves the crawled origin", async () => {

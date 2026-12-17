@@ -19,9 +19,10 @@ const CROSS_DOMAIN = `<?xml version="1.0"?><cross-domain-policy><allow-access-fr
 // Names the `entry` kind answers, each pinned to the fixture’s address.
 export const ENTRY_HOSTS = ["drop.test", "www.drop.test", "hops.test", "www.hops.test", "via.hops.test", "down.test", "www.down.test", "lapsed.test", "www.lapsed.test"];
 
-// `soft`: every path answers 200 with an ETag it never honours, `/` redirects Japanese readers and offers gzip only, `/crossdomain.xml` grants every origin; `trace`: a missing path is a 404 stack trace, plain http redirects to https; `skew`: `Date` runs 10 minutes ahead, and `/cached` comes from a cache; `entry`: `www.drop.test` 302s to the apex root, `www.hops.test` 301s to the apex through `via.hops.test`, `www.down.test` answers Cloudflare’s 525 on every path, `www.lapsed.test` Fastly’s 503; `twin`: `/` links `/posts/2`, which answers with and without a trailing slash, and `/posts/3`, whose slash form redirects.
-export async function serveOrigin(kind: "soft" | "trace" | "skew" | "entry" | "twin"): Promise<Origin> {
+// `soft`: every path answers 200 with an ETag it never honours, `/` redirects Japanese readers and offers gzip only, `/crossdomain.xml` grants every origin; `trace`: a missing path is a 404 stack trace, plain http redirects to https; `skew`: `Date` runs 10 minutes ahead, and `/cached` comes from a cache; `entry`: `www.drop.test` 302s to the apex root, `www.hops.test` 301s to the apex through `via.hops.test`, `www.down.test` answers Cloudflare’s 525 on every path, `www.lapsed.test` Fastly’s 503; `twin`: `/` links `/posts/2`, which answers with and without a trailing slash, and `/posts/3`, whose slash form redirects; `flip`: the page publishes between the audit’s first conditional request and the retry, answering 304 only to the second.
+export async function serveOrigin(kind: "soft" | "trace" | "skew" | "entry" | "twin" | "flip"): Promise<Origin> {
     const requested: string[] = [];
+    let flipEtag = '"flip-1"';
     const server: Server = createServer((request, response) => {
         const pathname = new URL(request.url ?? "/", "http://origin").pathname;
         const language = request.headers["accept-language"];
@@ -75,6 +76,18 @@ export async function serveOrigin(kind: "soft" | "trace" | "skew" | "entry" | "t
         }
         if (kind === "skew") {
             response.writeHead(200, { "content-type": "text/html; charset=utf-8", date: new Date(Date.now() + 600_000).toUTCString(), ...(pathname === "/cached" && { age: "120" }) });
+            response.end(PAGE);
+            return;
+        }
+        if (kind === "flip") {
+            const condition = request.headers["if-none-match"];
+            if (condition !== undefined && flipEtag === '"flip-1"') flipEtag = '"flip-2"';
+            if (condition === flipEtag) {
+                response.writeHead(304, { etag: flipEtag });
+                response.end();
+                return;
+            }
+            response.writeHead(200, { "content-type": "text/html; charset=utf-8", etag: flipEtag });
             response.end(PAGE);
             return;
         }

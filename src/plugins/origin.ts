@@ -334,7 +334,15 @@ function first(value: string | string[] = []): string | undefined {
     return [value].flat()[0];
 }
 
-// The crawled seed page, else `/` fetched once, asked again with the validator it answered with.
+// The conditional request a response’s validator allows, if it carries one.
+function conditionOf(headers: Record<string, string | string[]>): { headers: Record<string, string>; validator: "etag" | "last-modified" } | undefined {
+    const etag = first(headers.etag);
+    if (etag) return { headers: { "if-none-match": etag }, validator: "etag" };
+    const modified = first(headers["last-modified"]);
+    return modified ? { headers: { "if-modified-since": modified }, validator: "last-modified" } : undefined;
+}
+
+// The crawled seed page, else `/` fetched once, asked again with the validator it answered with, and once more with fresh validators when it changed meanwhile.
 const revalidation: SiteExtractor = {
     id: "revalidation",
     per: "origin",
@@ -342,14 +350,19 @@ const revalidation: SiteExtractor = {
         const seed = context.pages.find((page) => page.crawl["discovered-via"] === "seed");
         const url = seed?.url.href ?? `${origin}/`;
         const answer = seed ? { status: seed.http.status, headers: seed.http.headers } : await context.fetch(url, { redirect: "manual" });
-        const etag = first(answer.headers.etag);
-        const modified = first(answer.headers["last-modified"]);
-        const condition: Record<string, string> | undefined = etag ? { "if-none-match": etag } : modified ? { "if-modified-since": modified } : undefined;
-        log.debug({ url, status: answer.status, etag, modified }, "validator read");
-        if (!condition || answer.status < 200 || answer.status > 299) return { url, status: answer.status };
-        const repeat = await context.fetch(url, { headers: condition, redirect: "manual" });
-        log.debug({ url, condition, status: repeat.status }, "conditional request probed");
-        return { url, status: answer.status, validator: etag ? "etag" : "last-modified", repeat: repeat.status };
+        const asked = conditionOf(answer.headers);
+        log.debug({ url, status: answer.status, condition: asked?.headers }, "validator read");
+        if (!asked || answer.status < 200 || answer.status > 299) return { url, status: answer.status };
+        const repeat = await context.fetch(url, { headers: asked.headers, redirect: "manual" });
+        log.debug({ url, condition: asked.headers, status: repeat.status }, "conditional request probed");
+        if (repeat.status === 304) return { url, status: answer.status, validator: asked.validator, repeat: repeat.status };
+        const fresh = await context.fetch(url, { redirect: "manual" });
+        const retried = fresh.status >= 200 && fresh.status <= 299 ? conditionOf(fresh.headers) : undefined;
+        log.debug({ url, status: fresh.status, condition: retried?.headers }, "fresh validator read");
+        if (!retried) return { url, status: answer.status, validator: asked.validator, repeat: repeat.status };
+        const retry = await context.fetch(url, { headers: retried.headers, redirect: "manual" });
+        log.debug({ url, condition: retried.headers, status: retry.status }, "conditional request retried");
+        return { url, status: answer.status, validator: retried.validator, repeat: retry.status, retried: true };
     },
 };
 
