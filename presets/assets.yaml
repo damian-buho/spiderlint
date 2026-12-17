@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Damián Búho <damian.buho@proton.me>
+#
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+description: Weight budgets for scripts and style sheets, 500 ms of transfer on slow 4G
+rules:
+  assets/script-weight/large: {severity: warning, score: 5.8, expect: {budget: 500}}
+  assets/style-weight/large: {severity: warning, score: 5.2, expect: {budget: 500}}

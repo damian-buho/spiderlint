@@ -27,6 +27,8 @@ org:
           - id: all
             description: Every rule that ships or a loaded plugin adds
             rules:
+              - assets/script-weight/large
+              - assets/style-weight/large
               - axe/accesskeys
               - axe/area-alt
               - axe/aria-allowed-attr
@@ -777,6 +779,36 @@ org:
               - well-known/tdmrep/invalid
               - well-known/traffic-advice/invalid
               - well-known/webauthn/invalid
+          - id: assets
+            description: Weight budgets for scripts and style sheets, 500 ms of transfer on slow 4G
+            rules:
+              - assets/script-weight/large
+              - assets/style-weight/large
+          - id: assets-2g
+            description: Weight budgets for a 2g connection, 250 kbps, so a script or style sheet transfers in its time budget
+            rules:
+              - assets/script-weight/large
+              - assets/style-weight/large
+          - id: assets-3g
+            description: Weight budgets for a 3g connection, 700 kbps, so a script or style sheet transfers in its time budget
+            rules:
+              - assets/script-weight/large
+              - assets/style-weight/large
+          - id: assets-4g
+            description: Weight budgets for a 4g connection, 1.6 Mbps, so a script or style sheet transfers in its time budget
+            rules:
+              - assets/script-weight/large
+              - assets/style-weight/large
+          - id: assets-5g
+            description: Weight budgets for a 5g connection, 100 Mbps, so a script or style sheet transfers in its time budget
+            rules:
+              - assets/script-weight/large
+              - assets/style-weight/large
+          - id: assets-broadband
+            description: Weight budgets for a broadband connection, 1 Gbps, so a script or style sheet transfers in its time budget
+            rules:
+              - assets/script-weight/large
+              - assets/style-weight/large
           - id: axe
             description: "Accessibility checked by axe-core in the rendered page: WCAG A and AA, and best practices"
             rules:
@@ -2540,6 +2572,7 @@ org:
               - html/preconnect/unused
               - html/privacy-policy/missing
               - html/published-date/missing
+              - html/robots-preview
               - html/script/blocking
               - html/stylesheet/blocking
               - html/tdm-reservation/invalid

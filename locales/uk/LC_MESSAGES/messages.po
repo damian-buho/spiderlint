@@ -562,6 +562,12 @@ msgstr "сторінка віддалена від початкової біль
 msgid "a page links to no other page of the site"
 msgstr "сторінка не посилається на жодну іншу сторінку сайту"
 
+msgid "a page loads a script above the weight limit"
+msgstr "сторінка завантажує скрипт, важчий за ліміт ваги"
+
+msgid "a page loads a style sheet above the weight limit"
+msgstr "сторінка завантажує таблицю стилів, важчу за ліміт ваги"
+
 msgid "a page of a staging or development site is indexable"
 msgstr "сторінка тестового або розробницького сайту індексується"
 

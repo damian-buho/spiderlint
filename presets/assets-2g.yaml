@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Damián Búho <damian.buho@proton.me>
+#
+# SPDX-License-Identifier: AGPL-3.0-only
+---
+description: Weight budgets for a 2g connection, 250 kbps, so a script or style sheet transfers in its time budget
+extends: [spiderlint:assets]
+rules:
+  assets/script-weight/large: {expect: {speed: 250000}}
+  assets/style-weight/large: {expect: {speed: 250000}}

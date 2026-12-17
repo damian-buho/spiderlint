@@ -7,6 +7,36 @@ org:
     pages:
       rules:
         items:
+          - id: assets/script-weight/large
+            title: A page loads a script over the weight limit
+            severity: warning
+            score: "5.8"
+            scope: page
+            rulesets:
+              - assets
+              - assets-2g
+              - assets-3g
+              - assets-4g
+              - assets-5g
+              - assets-broadband
+            references:
+              - https://web.dev/articles/performance-budgets-101
+            rationale: Every script a page loads is parsed and kept in memory, so one heavy file delays rendering and interaction for every visitor, most on a phone. The limit is 500 ms of transfer at 1 Gbps, 62.5 MB, and only files above it count. A preset picks the tier’s speed, and the owner may override `expect.speed` or `expect.budget` in a ruleset.
+          - id: assets/style-weight/large
+            title: A page loads a style sheet over the weight limit
+            severity: warning
+            score: "5.2"
+            scope: page
+            rulesets:
+              - assets
+              - assets-2g
+              - assets-3g
+              - assets-4g
+              - assets-5g
+              - assets-broadband
+            references:
+              - https://web.dev/articles/performance-budgets-101
+            rationale: Every style sheet a page loads is parsed and kept in memory, so one heavy file delays rendering and interaction for every visitor, most on a phone. The limit is 500 ms of transfer at 1 Gbps, 62.5 MB, and only files above it count. A preset picks the tier’s speed, and the owner may override `expect.speed` or `expect.budget` in a ruleset.
           - id: axe/accesskeys
             title: accesskey attribute value should be unique
             severity: warning

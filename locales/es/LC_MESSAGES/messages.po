@@ -562,6 +562,12 @@ msgstr "una página está a más de 3 enlaces de la página de inicio"
 msgid "a page links to no other page of the site"
 msgstr "una página no enlaza a ninguna otra página del sitio"
 
+msgid "a page loads a script above the weight limit"
+msgstr "una página carga un script por encima del límite de peso"
+
+msgid "a page loads a style sheet above the weight limit"
+msgstr "una página carga una hoja de estilo por encima del límite de peso"
+
 msgid "a page of a staging or development site is indexable"
 msgstr "una página de un sitio de pruebas o desarrollo es indexable"
 

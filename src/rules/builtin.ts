@@ -9,6 +9,7 @@ import type { Facts, HtmlFacts, LinkFacts, ParsedHeader, ResourceFacts, SiteFact
 import { parseCacheControl, parseLink } from "../facts/headers.ts";
 import { evidence } from "../facts/read-note.ts";
 import { log } from "../logger.ts";
+import { assetsRules } from "./assets.ts";
 import { clockRules } from "./clock.ts";
 import { deprecatedRules } from "./deprecated.ts";
 import { disclosureRules, UNREMOVABLE } from "./disclosure.ts";
@@ -632,6 +633,7 @@ export const builtin: Record<string, Make> = {
     "sitemap/document/unreadable": sitemapUnreadable,
     "sitemap/media/unreachable": sitemapMedia,
     ...robotsRules,
+    ...assetsRules,
     ...indexingRules,
     ...i18nRules,
     ...disclosureRules,
