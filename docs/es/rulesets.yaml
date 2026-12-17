@@ -357,6 +357,7 @@ org:
               - html/lang/missing
               - html/nlweb/missing
               - html/noai/present
+              - html/noindex-canonical
               - html/noindex-staging/missing
               - html/noindex-twin/missing
               - html/noindex/mismatch
@@ -378,6 +379,7 @@ org:
               - html/preconnect/unused
               - html/privacy-policy/missing
               - html/published-date/missing
+              - html/robots-preview
               - html/script/blocking
               - html/speculation-rules/missing
               - html/stylesheet/blocking
@@ -1719,6 +1721,7 @@ org:
               - html/lang/invalid
               - html/lang/missing
               - html/noai/present
+              - html/noindex-canonical
               - html/noindex-staging/missing
               - html/noindex-twin/missing
               - html/noindex/mismatch
@@ -1740,6 +1743,7 @@ org:
               - html/preconnect/unused
               - html/privacy-policy/missing
               - html/published-date/missing
+              - html/robots-preview
               - html/script/blocking
               - html/stylesheet/blocking
               - html/tdm-reservation/invalid
@@ -1995,6 +1999,7 @@ org:
               - html/jsonld/invalid
               - html/lang/invalid
               - html/lang/missing
+              - html/noindex-canonical
               - html/noindex-staging/missing
               - html/noindex-twin/missing
               - html/noindex/mismatch
@@ -2013,6 +2018,7 @@ org:
               - html/og-url/missing
               - html/privacy-policy/missing
               - html/published-date/missing
+              - html/robots-preview
               - html/tdm-reservation/invalid
               - html/theme-color-dark/missing
               - html/theme-color/invalid
@@ -2242,6 +2248,7 @@ org:
               - html/lang/invalid
               - html/lang/missing
               - html/noai/present
+              - html/noindex-canonical
               - html/noindex-staging/missing
               - html/noindex-twin/missing
               - html/noindex/mismatch
@@ -2263,6 +2270,7 @@ org:
               - html/preconnect/unused
               - html/privacy-policy/missing
               - html/published-date/missing
+              - html/robots-preview
               - html/script/blocking
               - html/stylesheet/blocking
               - html/tdm-reservation/invalid
@@ -2510,6 +2518,7 @@ org:
               - html/lang/invalid
               - html/lang/missing
               - html/noai/present
+              - html/noindex-canonical
               - html/noindex-staging/missing
               - html/noindex-twin/missing
               - html/noindex/mismatch

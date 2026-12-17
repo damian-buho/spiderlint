@@ -61,7 +61,7 @@ function page(patch: Patch = {}): Facts {
         "x-content-type-options": "nosniff",
         ...patch.headers,
     };
-    const meta = { viewport: "width=device-width, initial-scale=1", "theme-color": "#000", "color-scheme": "light dark", "fediverse:creator": "@ana@social.example", ...patch.meta };
+    const meta = { viewport: "width=device-width, initial-scale=1", "theme-color": "#000", "color-scheme": "light dark", "fediverse:creator": "@ana@social.example", robots: "max-image-preview:large", ...patch.meta };
     const facts: Facts = {
         url: { href, origin: "https://site.test", protocol: "https:", host: "site.test", pathname, search: patch.search ?? "", ...(patch.twin && { twin: patch.twin }) },
         group: "default",
@@ -198,6 +198,11 @@ const FAILS: Record<string, Patch[]> = {
         },
     ],
     "html/noindex/mismatch": [{ meta: { robots: "noindex, follow" } }, { meta: { robots: "NONE" } }, { headers: { "x-robots-tag": "googlebot: noindex" } }],
+    "html/robots-preview": [{ meta: { robots: "max-image-preview: standard" } }, { meta: { robots: "max-snippet: 50" } }, { headers: { "x-robots-tag": "googlebot: max-video-preview: 0" } }, { meta: { robots: "max-image-preview: large" }, headers: { "x-robots-tag": "max-image-preview: none" } }],
+    "html/noindex-canonical": [
+        { meta: { robots: "noindex" }, html: { canonical: "https://site.test/other" } },
+        { headers: { "x-robots-tag": "noindex" }, html: { canonical: "https://site.test/other" } },
+    ],
     "html/dir/missing": [{ lang: "ar" }, { lang: "he-IL", html: { dir: "ltr" } }],
     "html/charset/invalid": [{ html: { charset: { declared: "windows-1252", offset: 300 } } }, { html: { charset: { declared: "utf8", offset: 1500 } } }],
     "html/favicon/missing": [{ html: { head: { links: [{ rel: "apple-touch-icon", href: "/a.png" }] } } }],
@@ -295,6 +300,15 @@ const FAILS: Record<string, Patch[]> = {
 
 // Pages the rule must pass or skip, beyond the bare `page()`.
 const PASSES: Record<string, Patch[]> = {
+    "html/robots-preview": [
+        { meta: { robots: "noindex" } },
+        { meta: { robots: "nosnippet" } },
+        { meta: { robots: "none" } },
+        { meta: { robots: "max-image-preview: large, max-snippet: -1, max-video-preview: -1" } },
+        { headers: { "x-robots-tag": "bingbot: max-snippet: 20" } },
+        { meta: { robots: "max-image-preview: large" }, headers: { "x-robots-tag": "googlebot: max-snippet: -1" } },
+    ],
+    "html/noindex-canonical": [{ meta: { robots: "noindex" } }, { twin: "https://prod.test/posts/hello-world/", meta: { robots: "noindex" }, html: { canonical: "https://prod.test/posts/hello-world/" } }, { html: { canonical: "https://site.test/other" } }],
     "url/uppercase/present": [{ pathname: "/posts/%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82/" }],
     "url/session-param/present": [{ search: "?side=left" }],
     "url/extension/present": [{ pathname: "/feed.xml" }],

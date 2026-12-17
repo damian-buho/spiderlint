@@ -571,6 +571,9 @@ msgstr "una página servida fuera del origen canónico es indexable; marca su ge
 msgid "a page the sitemap lists says noindex, in <meta name=robots> or X-Robots-Tag"
 msgstr "una página que lista el sitemap dice noindex, en <meta name=robots> o X-Robots-Tag"
 
+msgid "a noindex page names {target} as canonical"
+msgstr "una página noindex declara {target} como canónica"
+
 msgid "a preloaded resource went unused"
 msgstr "un recurso precargado no se usó"
 
@@ -684,6 +687,15 @@ msgstr "figura en el sitemap, pero ninguna página rastreada enlaza aquí"
 
 msgid "loads an accessibility overlay, which does not fix the page and gets in the way of assistive tools"
 msgstr "carga una superposición de accesibilidad, que no arregla la página y estorba a las tecnologías de apoyo"
+
+msgid "max-image-preview is {value}, so search previews stay small"
+msgstr "max-image-preview es {value}, así que las vistas previas en la búsqueda se quedan pequeñas"
+
+msgid "max-snippet is limited to {value} characters, from {source}"
+msgstr "max-snippet está limitado a {value} caracteres, en {source}"
+
+msgid "max-video-preview is limited to {value} seconds, from {source}"
+msgstr "max-video-preview está limitado a {value} segundos, en {source}"
 
 msgid "meta color-scheme should be normal, or scheme names such as light dark"
 msgstr "meta color-scheme debe ser normal, o nombres de esquema como light dark"

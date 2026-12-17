@@ -8,8 +8,8 @@
 
 - Rating: B (seo, links)
 - Pages: 16
-- Findings: 99 (6 error, 54 warning, 39 info, 0 hint)
-- Checks passed: 502 of 562; 32 rules failed nowhere.
+- Findings: 114 (6 error, 54 warning, 54 info, 0 hint)
+- Checks passed: 517 of 577; 33 rules failed nowhere.
 
 ## links/internal/unreachable (error 7.4)
 
@@ -329,6 +329,20 @@ Fix: Add <meta name=theme-color> with a color value.
 Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/theme-color/missing
 Reference: https://developer.mozilla.org/docs/Web/HTML/Element/meta/name/theme-color
 Done when: `spiderlint audit ORIGIN/ --rules html/theme-color/missing` reports no html/theme-color/missing finding, and `spiderlint show-facts ORIGIN/app/` shows `html.meta.theme-color` meeting it.
+
+## html/robots-preview (info 2.6)
+
+max-image-preview is unset, so search previews stay small
+
+Where: 15 pages in groups posts, default (100 %), for example:
+- /: unset
+- /about: unset
+- /app/: unset
+Reads: `html.meta.robots`, `html.meta.googlebot`, `http.headers.x-robots-tag`
+Fix: Add max-image-preview:large, and set max-snippet and max-video-preview to -1, in <meta name=robots> or X-Robots-Tag.
+Docs: https://damian-buho.github.io/spiderlint/en/pages/rules/html.html#html/robots-preview
+Reference: https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag
+Done when: `spiderlint audit ORIGIN/ --rules html/robots-preview` reports no html/robots-preview finding.
 
 ## html/hreflang-x-default/missing (info 2.6)
 

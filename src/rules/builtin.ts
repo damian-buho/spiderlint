@@ -13,6 +13,7 @@ import { clockRules } from "./clock.ts";
 import { deprecatedRules } from "./deprecated.ts";
 import { disclosureRules, UNREMOVABLE } from "./disclosure.ts";
 import { i18nRules } from "./i18n.ts";
+import { indexingRules } from "./indexing.ts";
 import { cachingRules } from "./caching.ts";
 import { insightRules, partition } from "./insights.ts";
 import { lengthRules } from "./length.ts";
@@ -631,6 +632,7 @@ export const builtin: Record<string, Make> = {
     "sitemap/document/unreadable": sitemapUnreadable,
     "sitemap/media/unreachable": sitemapMedia,
     ...robotsRules,
+    ...indexingRules,
     ...i18nRules,
     ...disclosureRules,
     ...deprecatedRules,

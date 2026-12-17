@@ -571,6 +571,9 @@ msgstr "сторінка поза канонічним origin індексуєт
 msgid "a page the sitemap lists says noindex, in <meta name=robots> or X-Robots-Tag"
 msgstr "сторінка зі sitemap каже noindex у <meta name=robots> або X-Robots-Tag"
 
+msgid "a noindex page names {target} as canonical"
+msgstr "сторінка з noindex називає {target} канонічною"
+
 msgid "a preloaded resource went unused"
 msgstr "попередньо завантажений ресурс не використано"
 
@@ -684,6 +687,15 @@ msgstr "є у sitemap, але жодна просканована сторінк
 
 msgid "loads an accessibility overlay, which does not fix the page and gets in the way of assistive tools"
 msgstr "завантажує накладку доступності, яка не виправляє сторінку й заважає допоміжним технологіям"
+
+msgid "max-image-preview is {value}, so search previews stay small"
+msgstr "max-image-preview — {value}, тому попередній перегляд у пошуку лишається малим"
+
+msgid "max-snippet is limited to {value} characters, from {source}"
+msgstr "max-snippet обмежено до {value} символів, у {source}"
+
+msgid "max-video-preview is limited to {value} seconds, from {source}"
+msgstr "max-video-preview обмежено до {value} секунд, у {source}"
 
 msgid "meta color-scheme should be normal, or scheme names such as light dark"
 msgstr "meta color-scheme має бути normal або назвами схем, як-от light dark"

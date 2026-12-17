@@ -3389,6 +3389,16 @@ org:
               - https://contentsignals.org/
             rationale: El sitio declara en sus señales de contenido que se permite el entrenamiento de IA, pero una página indica a los rastreadores noai o noimageai. El mensaje contradictorio deja en conflicto a los rastreadores de IA y la intención del propietario. Solo se revisan los sitios que declaran ai-train como yes.
             message: una página dice noai o noimageai mientras las señales de contenido permiten el entrenamiento de IA
+          - id: html/noindex-canonical
+            title: A noindex page points its canonical at another URL
+            severity: warning
+            score: "5.6"
+            scope: page
+            rulesets:
+              - seo
+            references:
+              - https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
+            rationale: noindex asks search engines to drop this page, while a canonical to another URL asks them to index that one in its place. On the same page the two conflict, and a page meant to disappear keeps passing its signals elsewhere. The page’s twin on the canonical origin counts as itself.
           - id: html/noindex-staging/missing
             title: Una página de un sitio de preproducción o desarrollo puede indexarse
             severity: warning
@@ -3616,6 +3626,16 @@ org:
               - https://ogp.me/#type_article
             rationale: Las vistas previas de enlaces no pueden mostrar cuándo apareció el artículo, y los lectores no pueden juzgar lo reciente que es. Solo se revisan las páginas marcadas como artículos.
             message: un artículo no da fecha de publicación para su vista previa de enlace
+          - id: html/robots-preview
+            title: The robots policy keeps search previews small
+            severity: info
+            score: "2.6"
+            scope: page
+            rulesets:
+              - seo
+            references:
+              - https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag
+            rationale: A page without max-image-preview:large gets only a small thumbnail in Discover and image results, and a max-snippet or max-video-preview limit cuts what searchers see. The policy is <meta name=robots>, <meta name=googlebot> and X-Robots-Tag merged, the strictest value winning, and a page marked noindex, none or nosnippet is skipped.
           - id: html/script/blocking
             title: Un script en el head bloquea el renderizado
             severity: info

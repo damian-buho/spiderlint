@@ -110,6 +110,12 @@ rules:
     rationale: "The sitemap asks search engines to index the page while the page asks them not to, so the page may vanish from results by mistake. Only production sites are checked, and not copies of a page on another origin."
     docs: https://developers.google.com/search/docs/crawling-indexing/block-indexing
     fix: "Remove noindex from <meta name=robots> or X-Robots-Tag, or unlist the page from the sitemap."
+  html/robots-preview:
+    severity: info
+    score: 2.6
+  html/noindex-canonical:
+    severity: warning
+    score: 5.6
   html/dir/missing:
     fact: html.dir
     expect: {const: rtl}

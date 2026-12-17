@@ -3389,6 +3389,16 @@ org:
               - https://contentsignals.org/
             rationale: The site declares in its content signals that AI training is allowed, yet a page tells crawlers noai or noimageai. The mixed message leaves AI crawlers and the site owner’s intent in conflict. Only sites that declare ai-train as yes are checked.
             message: a page says noai or noimageai while the content signals allow AI training
+          - id: html/noindex-canonical
+            title: A noindex page points its canonical at another URL
+            severity: warning
+            score: "5.6"
+            scope: page
+            rulesets:
+              - seo
+            references:
+              - https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
+            rationale: noindex asks search engines to drop this page, while a canonical to another URL asks them to index that one in its place. On the same page the two conflict, and a page meant to disappear keeps passing its signals elsewhere. The page’s twin on the canonical origin counts as itself.
           - id: html/noindex-staging/missing
             title: A page of a staging or development site can be indexed
             severity: warning
@@ -3616,6 +3626,16 @@ org:
               - https://ogp.me/#type_article
             rationale: Link previews cannot show when the article appeared, and readers cannot judge how fresh it is. Only pages marked as articles are checked.
             message: an article gives no publication date for its link preview
+          - id: html/robots-preview
+            title: The robots policy keeps search previews small
+            severity: info
+            score: "2.6"
+            scope: page
+            rulesets:
+              - seo
+            references:
+              - https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag
+            rationale: A page without max-image-preview:large gets only a small thumbnail in Discover and image results, and a max-snippet or max-video-preview limit cuts what searchers see. The policy is <meta name=robots>, <meta name=googlebot> and X-Robots-Tag merged, the strictest value winning, and a page marked noindex, none or nosnippet is skipped.
           - id: html/script/blocking
             title: A script in the head blocks rendering
             severity: info
