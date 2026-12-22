@@ -10,4 +10,6 @@
 org:
   projectfile:
     vulnerabilities:
-      suppress: []
+      suppress:
+        - id: GHSA-wp8c-jm64-5g84
+          reason: blocked upstream
