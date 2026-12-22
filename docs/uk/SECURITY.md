@@ -71,6 +71,7 @@ Spiderlint наразі не має програми винагород за в�
 | ID | Причина |
 | --- | --- |
 | [CVE-2026-123158](https://nvd.nist.gov/vuln/detail/CVE-2026-123158) | not affected on Ubuntu, sshd on musl without PAM only (ubuntu.com/security/CVE-2026-123158) |
+| [CVE-2026-133245](https://nvd.nist.gov/vuln/detail/CVE-2026-133245) | blocked upstreamx |
 | [CVE-2026-140118](https://nvd.nist.gov/vuln/detail/CVE-2026-140118) | blocked by upstream |
 | [CVE-2026-140119](https://nvd.nist.gov/vuln/detail/CVE-2026-140119) | blocked by upstream |
 | [CVE-2026-140229](https://nvd.nist.gov/vuln/detail/CVE-2026-140229) | blocked by upstream |
