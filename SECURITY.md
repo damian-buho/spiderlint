@@ -70,6 +70,7 @@ depends on an upstream release, or the advisory does not apply to this project):
 | ID | Reason |
 | --- | --- |
 | [CVE-2026-123158](https://nvd.nist.gov/vuln/detail/CVE-2026-123158) | not affected on Ubuntu, sshd on musl without PAM only (ubuntu.com/security/CVE-2026-123158) |
+| [CVE-2026-127109](https://nvd.nist.gov/vuln/detail/CVE-2026-127109) | blocked by upstream |
 | [CVE-2026-133245](https://nvd.nist.gov/vuln/detail/CVE-2026-133245) | blocked upstreamx |
 | [CVE-2026-140118](https://nvd.nist.gov/vuln/detail/CVE-2026-140118) | blocked by upstream |
 | [CVE-2026-140119](https://nvd.nist.gov/vuln/detail/CVE-2026-140119) | blocked by upstream |
@@ -110,6 +111,7 @@ depends on an upstream release, or the advisory does not apply to this project):
 | [GHSA-98v3-7xjr-fg83](https://github.com/advisories/GHSA-98v3-7xjr-fg83) | blocked by upstream |
 | [GHSA-343g-5v7x-x325](https://github.com/advisories/GHSA-343g-5v7x-x325) | blocked by upstream |
 | [GHSA-9239-v992-p74f](https://github.com/advisories/GHSA-9239-v992-p74f) | blocked by upstream |
+| [GHSA-fc4x-77cm-c82f](https://github.com/advisories/GHSA-fc4x-77cm-c82f) | blocked by upstream |
 | [GHSA-ffhw-4r4q-5cwv](https://github.com/advisories/GHSA-ffhw-4r4q-5cwv) | blocked by upstream |
 | [GHSA-gvrf-jx37-rjv5](https://github.com/advisories/GHSA-gvrf-jx37-rjv5) | blocked by upstream |
 | [GHSA-hqgx-p3r3-2cfg](https://github.com/advisories/GHSA-hqgx-p3r3-2cfg) | blocked by upstream |
