@@ -250,7 +250,7 @@ org:
           en: Rulesets
           es: Conjuntos de reglas
           uk: Набори правил
-    status: experimental
+    status: maintained
   spiderlint: {}
 repositories:
   - branch: main
