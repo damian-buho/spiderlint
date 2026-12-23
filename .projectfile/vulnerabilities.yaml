@@ -15,3 +15,27 @@ org:
           reason: blocked upstream
         - id: CVE-2026-133245
           reason: blocked upstreamx
+        - id: CVE-2026-145158
+          reason: blocked by upstream
+        - id: GHSA-pvqx-4ghw-x6gp
+          reason: blocked by upstream
+        - id: CVE-2026-145164
+          reason: blocked by upstream
+        - id: GHSA-67qx-9g9r-35qr
+          reason: blocked by upstream
+        - id: CVE-2026-145165
+          reason: blocked by upstream
+        - id: GHSA-42h4-gpjh-8xhf
+          reason: blocked by upstream
+        - id: CVE-2026-145166
+          reason: blocked by upstream
+        - id: GHSA-5pwf-qwq7-cwxj
+          reason: blocked by upstream
+        - id: CVE-2026-145167
+          reason: blocked by upstream
+        - id: GHSA-f3vc-4w2g-4762
+          reason: blocked by upstream
+        - id: CVE-2026-145168
+          reason: blocked by upstream
+        - id: GHSA-qx47-vpjg-465w
+          reason: blocked by upstream
