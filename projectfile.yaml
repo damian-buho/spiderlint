@@ -36,6 +36,7 @@ includes:
   - .makefile/library/traits/node/prettier.yaml
   - .makefile/library/traits/node/publish.yaml
   - .makefile/library/vulnerabilities/npm/css-what.yaml
+  - .makefile/library/vulnerabilities/npm/domutils.yaml
   - .makefile/library/vulnerabilities/npm/picomatch.yaml
   - .makefile/library/vulnerabilities/npm/promzard.yaml
   - .makefile/library/vulnerabilities/npm/tar.yaml
