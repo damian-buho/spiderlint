@@ -83,7 +83,7 @@
     "sharp": "0.35.6",
     "smol-toml": "1.9.1",
     "socks-proxy-agent": "10.1.1",
-    "structured-headers": "2.1.1",
+    "structured-headers": "2.1.2",
     "svgo": "4.1.0",
     "tldts": "7.6.10",
     "yaml": "2.9.1"
