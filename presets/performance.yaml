@@ -167,7 +167,7 @@ rules:
     fix: "Add async, defer, or type=module to the script, or move it to the end of <body>."
     docs: https://developer.mozilla.org/docs/Web/HTML/Element/script#defer
   html/first-image/slow:
-    fact: html.images.0
+    fact: html.firstImage
     expect: {not: {type: object, required: [loading], properties: {loading: {pattern: "^(?i:lazy)$"}}}}
     severity: info
     score: 2.9

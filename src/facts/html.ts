@@ -4,7 +4,7 @@
 
 import type { CheerioCrawlingContext } from "crawlee";
 import { isInScope, type Scope } from "../crawl/scope.ts";
-import type { HtmlFacts, Rewritten } from "./types.ts";
+import type { BrowserFacts, HtmlFacts, HtmlImage, Rewritten } from "./types.ts";
 
 // The crawler's own cheerio instance type, so the CJS and ESM typings never split.
 type CheerioAPI = CheerioCrawlingContext["$"];
@@ -148,6 +148,66 @@ function mainWords($: CheerioAPI): number {
     return root.text().split(/\s+/).filter(Boolean).length;
 }
 
+const IMAGE_REGIONS = ["header", "nav", "footer", "main", "article"] as const;
+const CHROME_REGIONS = new Set(["header", "nav", "footer"]);
+const ICON_MAX_PX = 64;
+
+// A pixel dimension declared by an HTML attribute; percentages and other units are not pixel sizes.
+function declaredPixels(value: string | undefined): number | undefined {
+    if (value === undefined || !/^\d+(?:\.\d+)?$/.test(value)) return undefined;
+    const pixels = Number(value);
+    return Number.isFinite(pixels) ? pixels : undefined;
+}
+
+function imageSources(image: HtmlImage): string[] {
+    return [image.src, ...(image.srcset?.split(",").map((entry) => entry.trim().split(/\s+/, 1)[0] ?? "") ?? [])];
+}
+
+// Static HTML cannot tell an SVG icon from a vector hero; the browser LCP fact corrects the guess.
+function isSvgIcon(image: HtmlImage): boolean {
+    return imageSources(image).some((source) => /\.svg(?:[?#]|$)/i.test(source) || /^data:image\/svg\+xml/i.test(source));
+}
+
+function isTinyIcon(image: HtmlImage): boolean {
+    const dimensions = [declaredPixels(image.width), declaredPixels(image.height)].filter((value): value is number => value !== undefined);
+    return dimensions.length > 0 && dimensions.every((value) => value <= ICON_MAX_PX);
+}
+
+function isChromeImage(image: HtmlImage): boolean {
+    const regions = image.regions ?? [];
+    return regions.includes("nav") || (regions.some((region) => CHROME_REGIONS.has(region)) && !regions.includes("main") && !regions.includes("article"));
+}
+
+function isContentImage(image: HtmlImage): boolean {
+    return image.noscript !== true && !isChromeImage(image) && !isTinyIcon(image) && !isSvgIcon(image);
+}
+
+function isSameImageSource(image: HtmlImage, source: string | undefined, base: string | URL): boolean {
+    if (!source) return false;
+    const candidates = imageSources(image);
+    return candidates.some((candidate) => {
+        if (!candidate) return false;
+        if (candidate === source) return true;
+        try {
+            return new URL(candidate, base).href === new URL(source, base).href;
+        } catch {
+            return false;
+        }
+    });
+}
+
+// The image a visitor is most likely to see first: browser LCP when known, else the first content image, preferring <main>.
+export function firstImageFacts(images: HtmlImage[], base: string | URL, lcp?: BrowserFacts["lcp"]): HtmlImage | undefined {
+    const rendered = images.filter((image) => image.noscript !== true);
+    const byIndex = lcp?.index === undefined ? undefined : rendered[lcp.index];
+    const isLcpImage = (image: HtmlImage): boolean => isSameImageSource(image, lcp?.src, base) || isSameImageSource(image, lcp?.currentSrc, base);
+    const bySource = lcp ? rendered.find((image) => isLcpImage(image)) : undefined;
+    const lcpImage = byIndex && isLcpImage(byIndex) ? byIndex : (bySource ?? byIndex);
+    if (lcpImage) return lcpImage;
+    const content = rendered.filter((image) => isContentImage(image));
+    return content.find((image) => image.regions?.includes("main")) ?? content[0];
+}
+
 // A tag value with its whitespace runs collapsed to one space.
 function collapsed(value: string | undefined): string | undefined {
     return value?.replaceAll(/\s+/g, " ").trim();
@@ -202,11 +262,22 @@ export function extractHtml($: CheerioAPI, body: string, page: URL, scope: Scope
             rel: anchorRels($, page),
             regions: regionRels($, page, new Set(external)),
         },
-        images: $("img")
+        images: $("body img")
             .map((_, element) => {
-                const [alt, width, height, srcset, loading] = [$(element).attr("alt"), $(element).attr("width"), $(element).attr("height"), $(element).attr("srcset"), $(element).attr("loading")];
-                const isInNoscript = $(element).closest("noscript").length > 0;
-                return { src: String($(element).attr("src") ?? ""), ...(alt !== undefined && { alt }), ...(width !== undefined && { width }), ...(height !== undefined && { height }), ...(srcset !== undefined && { srcset }), ...(loading !== undefined && { loading }), ...(isInNoscript && { noscript: true as const }) };
+                const image = $(element);
+                const [alt, width, height, srcset, loading] = [image.attr("alt"), image.attr("width"), image.attr("height"), image.attr("srcset"), image.attr("loading")];
+                const isInNoscript = image.closest("noscript").length > 0;
+                const regions = IMAGE_REGIONS.filter((region) => image.closest(region).length > 0);
+                return {
+                    src: String(image.attr("src") ?? ""),
+                    ...(alt !== undefined && { alt }),
+                    ...(width !== undefined && { width }),
+                    ...(height !== undefined && { height }),
+                    ...(srcset !== undefined && { srcset }),
+                    ...(loading !== undefined && { loading }),
+                    ...(isInNoscript && { noscript: true as const }),
+                    ...(regions.length > 0 && { regions }),
+                };
             })
             .get(),
         rels: rels($, page),

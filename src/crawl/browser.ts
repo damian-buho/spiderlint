@@ -16,7 +16,7 @@ import { chromium, firefox, webkit, type BrowserType, type Page, type Request, t
 import { browserContext } from "../agent.ts";
 import { hasNssCaStore, systemCaCertificates } from "../ca.ts";
 import { ConfigError, type BrowserName, type Config } from "../config/index.ts";
-import { COOKIE_WRITES, headerFacts, observedResources, scriptCookies, redirectFacts, remoteFacts, timingFacts, tlsFacts, weightFacts, wireSize, withProbe } from "../facts/browser.ts";
+import { COOKIE_WRITES, LCP_SCRIPT, headerFacts, observedResources, scriptCookies, redirectFacts, remoteFacts, timingFacts, tlsFacts, weightFacts, wireSize, withProbe } from "../facts/browser.ts";
 import { declaredHtml, extractHtml, HTML_TYPES } from "../facts/html.ts";
 import { parityFacts } from "../facts/parity.ts";
 import { extractResources } from "../facts/resources.ts";
@@ -187,6 +187,20 @@ async function milestones(page: Page): Promise<BrowserFacts["timing"]> {
     const domContentLoaded = reached(entry?.domContentLoadedEventEnd);
     const load = reached(entry?.loadEventEnd);
     return { ...(domContentLoaded !== undefined && { "dom-content-loaded": domContentLoaded }), ...(load !== undefined && { load }) };
+}
+
+// The image Chromium names as the largest contentful paint, when that element is an <img>.
+async function lcpFacts(page: Page): Promise<BrowserFacts["lcp"]> {
+    return (await page.evaluate(LCP_SCRIPT)) as BrowserFacts["lcp"];
+}
+
+// LCP is best-effort enrichment and must not fail a page crawl.
+async function safeLcpFacts(page: Page): Promise<BrowserFacts["lcp"]> {
+    try {
+        return await lcpFacts(page);
+    } catch {
+        return undefined;
+    }
 }
 
 // Waits for the network to go quiet so client-rendered tags land; a page that never settles is read as it stands.
@@ -513,7 +527,7 @@ export async function browserCrawler(config: Config, onPage: OnPage, frontier: F
                     log.debug({ url: url.href, rewritten: facts.html.rewritten?.length ?? 0 }, "served declarations kept over the rendered DOM");
                     facts.parity = parityFacts(url.href, served.$, served.html, $, rendered);
                     facts.resources = observedResources(extractResources($, url, config.maxResourcesPerPage), observation.requests, url, config.maxResourcesPerPage);
-                    facts.browser = { timing: await milestones(page), console: observation.console, weight: await weightFacts(observation.requests), cookies: await scriptCookies(page) };
+                    facts.browser = { timing: await milestones(page), console: observation.console, weight: await weightFacts(observation.requests), cookies: await scriptCookies(page), lcp: await safeLcpFacts(page) };
                     await logResponses(observation.requests, responses, config.maxBodySize, isKeptType);
                     const digest = resourcesDigest(observation.requests, responses);
                     if (digest) loaded.set(page, digest);

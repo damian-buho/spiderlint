@@ -19,7 +19,7 @@ import { probeLinks } from "./crawl/links.ts";
 import { openNetwork } from "./crawl/network.ts";
 import { probe } from "./crawl/probe.ts";
 import { bylineFacts } from "./facts/byline.ts";
-import { twitterDuplicates } from "./facts/html.ts";
+import { firstImageFacts, twitterDuplicates } from "./facts/html.ts";
 import { cspFacts } from "./facts/csp.ts";
 import { documentFacts, parsedHeaders } from "./facts/headers.ts";
 import { inSpan } from "./telemetry.ts";
@@ -434,7 +434,9 @@ function derive(pages: Facts[], site: SiteFacts, config: Config, matchers: Retur
         if (parsed) page.http.parsed = parsed;
         const detected = isDetected && page.html && detectedFacts(page.html);
         if (detected && page.html) page.html.detected = detected;
-        if (page.html) Object.assign(page.html, bylineFacts(page.html), twitterDuplicates(page.html));
+        if (!page.html) continue;
+        Object.assign(page.html, bylineFacts(page.html), twitterDuplicates(page.html));
+        page.html.firstImage = firstImageFacts(page.html.images ?? [], page.url.href, page.browser?.lcp);
     }
     documentFacts(pages, config.documentTypes);
     servedVersions(pages);

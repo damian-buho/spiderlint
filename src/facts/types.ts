@@ -197,6 +197,17 @@ export interface TlsFacts {
     cert: { subject?: string; issuer?: string; "not-before"?: string; "not-after"?: string; "days-left"?: number; san: string[]; fingerprint256?: string; key?: { type: string; bits?: number; curve?: string }; signatures?: string[] };
 }
 
+export interface HtmlImage {
+    src: string;
+    alt?: string;
+    width?: string;
+    height?: string;
+    srcset?: string;
+    loading?: string;
+    noscript?: true;
+    regions?: ("header" | "nav" | "footer" | "main" | "article")[];
+}
+
 export interface HtmlFacts {
     lang?: string;
     dir?: string;
@@ -214,7 +225,8 @@ export interface HtmlFacts {
     scripts: { src?: string; type?: string; async: boolean; defer: boolean; head: boolean }[];
     // `rel`: the tokens every anchor to an href carries; absent on facts stored before it; `vendor`: the edge owning each href, derived on every lint.
     links: { internal: string[]; external: string[]; nofollow: string[]; sponsored?: string[]; ugc?: string[]; rel?: Record<string, string[]>; regions?: Record<string, Record<string, string[]>>; vendor?: Record<string, string> };
-    images: { src: string; alt?: string; width?: string; height?: string; srcset?: string; loading?: string; noscript?: true }[];
+    images: HtmlImage[];
+    firstImage?: HtmlImage;
     rels: Record<string, string[]>;
     inputs: { type: string; autocomplete?: string; inputmode?: string }[];
     // Visible words in `<main>`, else `<body>`, scripts and styles excluded.
@@ -276,6 +288,7 @@ export interface BrowserFacts {
     weight: Partial<Record<"script" | "style" | "image" | "font", number>>;
     // Cookies the page’s scripts wrote through `document.cookie`, without values.
     cookies: CookieFacts[];
+    lcp?: { index?: number; src?: string; currentSrc?: string };
 }
 
 // What a crawler reading one render of a page sees: text is characters in `<main>`, else `<body>`; links counts internal ones.

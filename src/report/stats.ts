@@ -17,10 +17,10 @@ export interface Stat {
 }
 
 // Numbers that name something rather than measure it.
-const NOMINAL = new Set(["http.status", "co2.version"]);
+const NOMINAL = new Set(["http.status", "co2.version", "browser.lcp.index"]);
 
 // Numbers a total of means nothing: a header’s configured limit, a position in the graph.
-const UNSUMMED = new Set(["crawl.depth", "graph.depth", "graph.rank"]);
+const UNSUMMED = new Set(["crawl.depth", "graph.depth", "graph.rank", "html.firstImage.regions.length"]);
 
 // Whether `path` measures something a total of is meaningful for.
 function isSummable(path: string): boolean {

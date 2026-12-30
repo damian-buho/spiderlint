@@ -210,7 +210,7 @@ const FAILS: Record<string, Patch[]> = {
     "html/jsonld/invalid": [{ html: { jsonld: [{ "@error": "Unexpected token" }] } }],
     "html/script/blocking": [{ html: { scripts: [{ src: "https://site.test/a.js", async: false, defer: false, head: true }] } }],
     "html/img-dimensions/missing": [{ html: { images: [{ src: "/a.png", alt: "" }] } }],
-    "html/first-image/slow": [{ html: { images: [{ src: "/hero.png", alt: "", loading: "LAZY" }] } }],
+    "html/first-image/slow": [{ html: { firstImage: { src: "/hero.png", alt: "", loading: "LAZY" } } }],
     "html/privacy-policy/missing": [{ html: { rels: {} } }, { html: { rels: { "privacy-policy": [] } } }],
     "url/path/invalid": [{ pathname: "/Posts/" }, { pathname: "/posts/hello_world/" }, { pathname: "/posts//x/" }],
     "resources/a11y-overlay/present": [{ resources: ["https://acsbapp.com/apps/app/dist/js/app.js"] }, { resources: ["https://cdn.userway.org/widget.js"] }],
@@ -402,17 +402,7 @@ const PASSES: Record<string, Patch[]> = {
         },
     ],
     "html/img-dimensions/missing": [{ html: { images: [{ src: "/pixel.gif", alt: "", noscript: true }] } }],
-    "html/first-image/slow": [
-        { html: { images: [] } },
-        {
-            html: {
-                images: [
-                    { src: "/hero.png", alt: "", loading: "eager" },
-                    { src: "/below.png", alt: "", loading: "lazy" },
-                ],
-            },
-        },
-    ],
+    "html/first-image/slow": [{ html: { firstImage: undefined } }, { html: { firstImage: { src: "/hero.png", alt: "", loading: "eager" } } }],
     "url/path/invalid": [{ pathname: "/es/ma%C3%B1ana/" }],
     "redirects/redirect-by/missing": [{ redirects: [{ url: "https://site.test/a", status: 301, by: "WordPress" }] }],
     "http/coep/weak": [{ headers: { "cross-origin-embedder-policy": undefined as unknown as string } }, { headers: { "cross-origin-embedder-policy": 'require-corp; report-to="default"' } }],

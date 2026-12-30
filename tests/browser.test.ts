@@ -218,6 +218,15 @@ describe("browser fetch", { skip }, () => {
         }
     });
 
+    it("uses the browser LCP image as the first image", async () => {
+        const lcp = await audit({ seeds: [`${site.origin}/first-image-lcp`], fetch: "browser", maxPages: 1, sitemap: false, robots: false, fetchResources: false, cacheMode: "off", rules: ["html/first-image/slow"] });
+        const page = lcp.pages[0];
+        assert.equal(page?.browser?.lcp?.currentSrc?.endsWith("/hero.png"), true);
+        assert.equal(page?.html?.firstImage?.src, "/hero.png");
+        assert.equal(lcp.findings.length, 1);
+        assert.equal(lcp.findings[0]?.rule, "html/first-image/slow");
+    });
+
     it("judges a theme-color pair as served when a script collapses it, and says the script rewrote it", async () => {
         const rules = ["html/theme-color-dark/missing", "html/declaration/mismatch"];
         const judged = async (pathname: string) => {

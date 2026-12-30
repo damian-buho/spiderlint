@@ -27,6 +27,34 @@ const WRITES = "__spiderlintCookieWrites";
 // Wraps the `document.cookie` setter before any page script runs, keeping each write with its value cut out.
 export const COOKIE_WRITES = `(() => { const cookie = Object.getOwnPropertyDescriptor(Document.prototype, "cookie"); if (!cookie?.get || !cookie.set) return; const writes = []; Object.defineProperty(globalThis, "${WRITES}", { value: writes }); Object.defineProperty(Document.prototype, "cookie", { configurable: true, enumerable: cookie.enumerable, get: cookie.get, set(value) { writes.push(String(value).replace(/^([^=;]*)=[^;]*/, "$1=")); cookie.set.call(this, value); } }); })();`;
 
+// Reads the latest LCP image after the page settles; the observer stays alive until the bounded deadline so a late image replaces a text candidate.
+export const LCP_SCRIPT = `(() => new Promise((resolve) => {
+    if (!PerformanceObserver.supportedEntryTypes.includes("largest-contentful-paint")) {
+        resolve(undefined);
+        return;
+    }
+    let latest;
+    const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+            const element = entry.element;
+            if (element?.tagName === "IMG") latest = element;
+        }
+    });
+    observer.observe({ type: "largest-contentful-paint", buffered: true });
+    setTimeout(() => {
+        observer.disconnect();
+        if (!latest) {
+            resolve(undefined);
+            return;
+        }
+        resolve({
+            index: [...document.images].indexOf(latest),
+            src: latest.getAttribute("src") ?? undefined,
+            currentSrc: latest.currentSrc || undefined,
+        });
+    }, 100);
+}))()`;
+
 // Cookies the page’s scripts wrote through `document.cookie`, read as Set-Cookie lines, deletions aside; values never leave the page.
 export async function scriptCookies(page: Page): Promise<CookieFacts[]> {
     const writes = (await page.evaluate(`globalThis.${WRITES} ?? []`)) as string[];

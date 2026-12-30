@@ -219,7 +219,7 @@ html:     { lang, dir, charset: { declared, offset }, title, h1: [], h2: [], can
             meta: { name: content }, metas: [{ name, content, media }], http-equiv: [{ name, content }], property: { og:title: … },   # meta: first per name; metas: every one
             head: { links: [{ rel, href, type, hreflang, sizes, media, as, crossorigin }] },
             links: { internal: [], external: [], nofollow: [], sponsored: [], ugc: [], rel: { href: [token] } },   # rel: tokens every <a> to that href carries
-            images: [{ src, alt, width, height, srcset, loading, noscript }], hreflang: [{ lang, href }],
+            images: [{ src, alt, width, height, srcset, loading, noscript, regions }], firstImage, hreflang: [{ lang, href }],
             rels: { privacy-policy: [href] },                        # rel token → hrefs, over <a>, <area> and <link>
             inputs: [{ type, autocomplete, inputmode }],               # type lowercased, `text` when unset
             jsonld: [],                                              # parsed blocks; an unparsable one is { "@error": message }
@@ -235,7 +235,7 @@ resources: [{ url, kind: script|style|image|font|iframe|preload|manifest, origin
               <resource extractor ID>: … }]
 browser:  { timing: { dom-content-loaded, load }, console: { errors: [], warnings: [] },
             weight: { script, style, image, font },
-            cookies: [] }                                                # document.cookie writes, as http.cookies; values cut in the page
+            cookies: [], lcp: { index, src, currentSrc } }               # document.cookie writes, as http.cookies; values cut in the page
 co2:      { model: swd, version: 4, library, bytes, resources, grams, rating }   # per view, derived on every lint
 parity:   { raw: { title, description, canonical, h1, text, links }, rendered: { … },   # browser mode only
             missing: { title, description, canonical, h1, links: [] }, text-share }   # what only the render carries
@@ -260,6 +260,7 @@ Plugins add their own top-level key (`lighthouse`, `axe`, `htmlvalidate`).
 Every key spiderlint names, extractor IDs included, is kebab-case, as the projectfile a `fact:` path is written in; a key copied from another document (a header, a JSON field) keeps its spelling.
 Header names are lower-cased; repeated headers become arrays. Absent is
 absent, never `null`, so `{ type: string }` doubles as an existence check.
+`html.firstImage` is derived on every lint: the browser LCP `<img>` when browser facts name one, otherwise the first non-`noscript` image outside site `<header>`, `<nav>` and `<footer>` chrome (an in-content header or footer inside `<main>` or `<article>` counts) that is neither an SVG nor a tiny declared icon, preferring an image inside `<main>`.
 
 ## Groups
 

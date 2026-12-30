@@ -20,8 +20,14 @@ export interface Fixture {
 }
 
 const SITE = new URL("site/", import.meta.url);
-// The favicon, SVG icon and Apple touch icon every page’s origin serves.
-const ICONS: Record<string, [string, Buffer | string]> = { "/favicon.ico": ["image/x-icon", await ico([16, 32])], "/favicon.svg": ["image/svg+xml", SVG], "/apple-touch-icon.png": ["image/png", await png(180)] };
+// The favicon, SVG icon, Apple touch icon and first-image test images every page’s origin serves.
+const ICONS: Record<string, [string, Buffer | string]> = {
+    "/favicon.ico": ["image/x-icon", await ico([16, 32])],
+    "/favicon.svg": ["image/svg+xml", SVG],
+    "/apple-touch-icon.png": ["image/png", await png(180)],
+    "/small.png": ["image/png", await png(64)],
+    "/hero.png": ["image/png", await png(1200)],
+};
 const TYPES: Record<string, string> = { html: "text/html; charset=utf-8", css: "text/css", txt: "text/plain", xml: "application/xml", webmanifest: "application/manifest+json" };
 
 // Size of `/big.bin`, a binary no crawl should download.
@@ -81,6 +87,15 @@ input { font-size: 16px }
     "/live-skip": `<!doctype html><html lang="en"><head><title>Live skip</title></head><body>
 <a href="#main">Skip to content</a><main id="main"><button id="x">X</button><button id="y">Y</button><button id="z">Z</button></main>
 <script>document.getElementById("x").addEventListener("keydown", (event) => { if (event.key === "Tab" && !event.shiftKey) { event.preventDefault(); document.getElementById("z").focus(); } });</script></body></html>`,
+};
+
+// First-image selection: a chrome icon before the hero, a lazy content hero, and a lazy LCP hero after an eager image.
+const FIRST_IMAGE: Record<string, string> = {
+    "/first-image-icon": `<!doctype html><html lang="en"><head><title>First image icon</title></head><body><header><img src="/favicon.svg" alt="Report a typo" width="16" height="16" loading="lazy"></header><main><img src="/hero.png" alt="Hero" width="1200" height="600" fetchpriority="high"></main></body></html>`,
+    "/first-image-icon-lazy": `<!doctype html><html lang="en"><head><title>First image icon and lazy hero</title></head><body><header><img src="/favicon.svg" alt="Report a typo" width="16" height="16" loading="lazy"></header><main><img src="/hero.png" alt="Hero" width="1200" height="600" loading="lazy"></main></body></html>`,
+    "/first-image-tiny-main": `<!doctype html><html lang="en"><head><title>First image tiny main icon</title></head><body><main><img src="/small.png" alt="Icon" width="16" height="16" loading="lazy"><img src="/hero.png" alt="Hero" width="1200" height="600" fetchpriority="high"></main></body></html>`,
+    "/first-image-lazy": `<!doctype html><html lang="en"><head><title>First image lazy</title></head><body><main><img src="/hero.png" alt="Hero" width="1200" height="600" loading="lazy"></main></body></html>`,
+    "/first-image-lcp": `<!doctype html><html lang="en"><head><title>First image LCP</title></head><body><main><img src="/small.png" alt="Small" width="120" height="120"><img src="/hero.png" alt="Hero" width="1200" height="600" loading="lazy"></main></body></html>`,
 };
 
 // A theme-color pair a head script collapses to one tag, and its twin served with one tag only.
@@ -262,6 +277,12 @@ export async function serveFixture(builtFor?: string): Promise<Fixture> {
         if (icon) {
             response.writeHead(200, { "content-type": icon[0] });
             response.end(icon[1]);
+            return;
+        }
+        const firstImage = FIRST_IMAGE[pathname];
+        if (firstImage !== undefined) {
+            response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+            response.end(firstImage);
             return;
         }
         const themed = THEMED[pathname];

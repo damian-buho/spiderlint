@@ -612,6 +612,27 @@ describe("audit options", () => {
         assert.ok(report.findings.every((finding) => finding.rule !== "http/compression/weak" || new URL(finding.url).pathname !== "/"));
     });
 
+    it("ignores a small lazy chrome icon and judges the first content image", async () => {
+        const clean = await audit({ seeds: [`${site.origin}/first-image-icon`], maxPages: 1, sitemap: false, robots: false, fetchResources: false, cacheMode: "off", rules: ["html/first-image/slow"] });
+        assert.deepEqual(clean.findings, []);
+        assert.equal(clean.pages[0]?.html?.firstImage?.src, "/hero.png");
+
+        const tinyMain = await audit({ seeds: [`${site.origin}/first-image-tiny-main`], maxPages: 1, sitemap: false, robots: false, fetchResources: false, cacheMode: "off", rules: ["html/first-image/slow"] });
+        assert.deepEqual(tinyMain.findings, []);
+        assert.equal(tinyMain.pages[0]?.html?.firstImage?.src, "/hero.png");
+
+        const iconAndLazyHero = await audit({ seeds: [`${site.origin}/first-image-icon-lazy`], maxPages: 1, sitemap: false, robots: false, fetchResources: false, cacheMode: "off", rules: ["html/first-image/slow"] });
+        assert.equal(iconAndLazyHero.findings.length, 1);
+        assert.equal(iconAndLazyHero.findings[0]?.rule, "html/first-image/slow");
+        assert.equal(iconAndLazyHero.pages[0]?.html?.firstImage?.src, "/hero.png");
+        assert.equal((iconAndLazyHero.findings[0]?.value as { src?: string } | undefined)?.src, "/hero.png");
+
+        const lazy = await audit({ seeds: [`${site.origin}/first-image-lazy`], maxPages: 1, sitemap: false, robots: false, fetchResources: false, cacheMode: "off", rules: ["html/first-image/slow"] });
+        assert.equal(lazy.findings.length, 1);
+        assert.equal(lazy.findings[0]?.rule, "html/first-image/slow");
+        assert.equal(lazy.pages[0]?.html?.firstImage?.src, "/hero.png");
+    });
+
     it("fetches only the seeds when every rule reads site facts", async () => {
         const report = await audit({ seeds: [`${site.origin}/`], sitemap: false, rules: ["robots/root/blocked"] });
         assert.deepEqual(
