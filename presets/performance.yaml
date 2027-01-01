@@ -121,7 +121,7 @@ rules:
     message: "the certificate carries an RSA key, where an EC key makes a smaller handshake"
     title: "The certificate uses an RSA key instead of an EC key"
     rationale: "An EC key gives the same security with a smaller certificate and a faster handshake, which speeds up the first load of every connection. Only HTTPS responses are checked."
-    fix: "Issue the certificate for an EC P-256 key."
+    fix: "Issue the certificate for an EC P-384 key."
     docs: https://www.rfc-editor.org/rfc/rfc9325#section-4.5
   http/retry-after/missing:
     fact: http.parsed.retry-after.value

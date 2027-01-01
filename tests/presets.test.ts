@@ -93,7 +93,7 @@ function page(patch: Patch = {}): Facts {
             ...patch.html,
         },
         resources: (patch.resources ?? ["https://site.test/app.js"]).map((url) => ({ url, kind: "script", origin: "same" })),
-        tls: { authorized: true, cert: { san: [], "days-left": patch.daysLeft ?? 60, key: { type: "EC", curve: "P-256" }, signatures: ["ecdsa-with-SHA256", "sha256WithRSAEncryption"], ...patch.cert } },
+        tls: { authorized: true, cert: { san: [], "days-left": patch.daysLeft ?? 60, key: { type: "EC", curve: "P-384" }, signatures: ["ecdsa-with-SHA256", "sha256WithRSAEncryption"], ...patch.cert } },
         browser: { timing: {}, console: { errors: [], warnings: patch.warnings ?? [] }, weight: {}, cookies: [] },
     };
     facts.robots = robotsFacts(facts);
@@ -256,6 +256,7 @@ const FAILS: Record<string, Patch[]> = {
     "tls/certificate/expiring": [{ daysLeft: 13 }, { daysLeft: 2 }, { daysLeft: 1 }, { daysLeft: 0 }],
     "tls/certificate/expired": [{ daysLeft: -1 }],
     "tls/key/weak": [{ cert: { key: { type: "RSA", bits: 1024 } } }, { cert: { key: { type: "EC", curve: "P-192" } } }, { cert: { key: { type: "DSA" } } }],
+    "tls/key/deprecated": [{ cert: { key: { type: "EC", curve: "P-256" } } }],
     "tls/signature/weak": [{ cert: { signatures: ["sha256WithRSAEncryption", "sha1WithRSAEncryption"] } }, { cert: { signatures: ["md5WithRSAEncryption"] } }, { cert: { signatures: ["ecdsa-with-SHA1"] } }],
     "tls/ec-key/missing": [{ cert: { key: { type: "RSA", bits: 2048 } } }],
     "html/stylesheet/blocking": [
@@ -442,6 +443,7 @@ const PASSES: Record<string, Patch[]> = {
     "tls/certificate/expiring": [{ daysLeft: 14 }, { daysLeft: -1 }],
     "tls/certificate/expired": [{ daysLeft: 0 }, { daysLeft: 13 }],
     "tls/key/weak": [{ cert: { key: { type: "RSA", bits: 4096 } } }, { cert: { key: { type: "Ed25519" } } }, { cert: { key: undefined } }],
+    "tls/key/deprecated": [{ cert: { key: { type: "EC", curve: "P-384" } } }, { cert: { key: { type: "RSA", bits: 2048 } } }, { cert: { key: { type: "Ed25519" } } }],
     "tls/signature/weak": [{ cert: { signatures: undefined } }],
     "html/stylesheet/blocking": [
         {

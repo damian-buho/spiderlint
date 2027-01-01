@@ -60,8 +60,19 @@ rules:
     message: "certificate key is weaker than RSA 2048 or EC P-256"
     title: "The certificate’s key is weaker than RSA 2048 or EC P-256"
     rationale: "A short key can be factored or broken by a determined attacker, who could then impersonate the site. Only HTTPS pages."
-    fix: "Issue the certificate for a new EC P-256 key, or an RSA key of at least 2048 bits."
+    fix: "Issue the certificate for an EC P-384 key, or an RSA key of at least 2048 bits."
     docs: https://www.rfc-editor.org/rfc/rfc9325#section-4.5
+  tls/key/deprecated:
+    fact: tls.cert.key.curve
+    expect: {not: {const: P-256}}
+    when: {tls.cert.key.curve: {type: string}}
+    severity: warning
+    score: 6.0
+    message: "certificate key uses the P-256 curve, which browsers reject from March 2027"
+    title: "The certificate uses a P-256 key that browsers will reject"
+    rationale: "Chrome, Edge, Firefox and Apple will reject public certificates whose chain uses a P-256 key from 15 March 2027, taking the site offline for most visitors. Only HTTPS pages with an EC key are checked."
+    fix: "Issue the certificate for a P-384 or stronger key."
+    docs: https://www.feistyduck.com/newsletter/issue_144_goodbye_ec-256
   tls/signature/weak:
     fact: tls.cert.signatures
     expect: {items: {not: {pattern: "[Ss][Hh][Aa]1|[Mm][Dd][245]"}}}
