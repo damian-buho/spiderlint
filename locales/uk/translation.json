@@ -201,6 +201,7 @@
   "certificate has expired": "сертифікат прострочено",
   "certificate is not trusted": "сертифікат не є довіреним",
   "certificate key is weaker than RSA 2048 or EC P-256": "ключ сертифіката слабший за RSA 2048 або EC P-256",
+  "certificate key uses the P-256 curve, which browsers reject from March 2027": "ключ сертифіката використовує криву P-256, яку браузери відхилятимуть починаючи з березня 2027 року",
   "Cloudflare’s Email Address Obfuscation rewrites every address into a link only JavaScript decodes, so a visitor without JavaScript sees no address": "приховування адрес електронної пошти в Cloudflare перетворює кожну адресу на посилання, яке розшифровує лише JavaScript, тому відвідувач без JavaScript не бачить жодної адреси",
   "color-scheme names light and dark, but no theme-color pair carries a prefers-color-scheme media": "color-scheme називає світлу й темну схеми, але жодна пара theme-color не має media prefers-color-scheme",
   "Content-Security-Policy allows eval() with 'unsafe-eval'": "Content-Security-Policy дозволяє eval() через 'unsafe-eval'",

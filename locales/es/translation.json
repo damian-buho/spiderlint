@@ -201,6 +201,7 @@
   "certificate has expired": "el certificado ha vencido",
   "certificate is not trusted": "el certificado no es de confianza",
   "certificate key is weaker than RSA 2048 or EC P-256": "la clave del certificado es más débil que RSA 2048 o EC P-256",
+  "certificate key uses the P-256 curve, which browsers reject from March 2027": "la clave del certificado usa la curva P-256, que los navegadores rechazarán a partir de marzo de 2027",
   "Cloudflare’s Email Address Obfuscation rewrites every address into a link only JavaScript decodes, so a visitor without JavaScript sees no address": "la ofuscación de direcciones de correo de Cloudflare convierte cada dirección en un enlace que solo JavaScript descifra, así que un visitante sin JavaScript no ve ninguna dirección",
   "color-scheme names light and dark, but no theme-color pair carries a prefers-color-scheme media": "color-scheme nombra claro y oscuro, pero ningún par de theme-color lleva un media prefers-color-scheme",
   "Content-Security-Policy allows eval() with 'unsafe-eval'": "Content-Security-Policy permite eval() con 'unsafe-eval'",
