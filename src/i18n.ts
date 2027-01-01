@@ -3,14 +3,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { readFileSync } from "node:fs";
-import { po } from "gettext-parser";
+import { createInstance, type i18n } from "i18next";
 import { log } from "./logger.ts";
 
-// Languages with a catalog under `locales/`, English first as the source language.
+// Languages spiderlint offers, English first as the source language.
 export const LANGUAGES = ["en", "es", "uk"];
 
 const LOCALES = new URL("../locales/", import.meta.url);
-const catalogs = new Map<string, Map<string, string>>();
+const catalogs = new Map<string, i18n>();
 
 export interface Translator {
     // The catalog language strings come from.
@@ -18,26 +18,36 @@ export interface Translator {
     // The locale numbers, dates and units are written in: the reader’s own, catalog or not.
     locale: string;
     dir: "ltr" | "rtl";
-    // The translation of `msgid`, `{name}` placeholders replaced from `variables`.
-    _(msgid: string, variables?: Record<string, string | number>): string;
+    // The translation of `key`, `{name}` placeholders replaced from `variables`.
+    _(key: string, variables?: Record<string, string | number>): string;
     number(value: number, options?: Intl.NumberFormatOptions): string;
 }
 
-// The catalog of `lang`, read once; a missing or broken file is an empty catalog, so strings stay English.
-function catalog(lang: string): Map<string, string> {
+// The i18next instance of `lang`, read once; a missing or broken file leaves strings English.
+function catalog(lang: string): i18n {
     const cached = catalogs.get(lang);
     if (cached) return cached;
-    const entries = new Map<string, string>();
-    try {
-        const parsed = po.parse(readFileSync(new URL(`${lang}/LC_MESSAGES/messages.po`, LOCALES)));
-        const translations = Object.entries(parsed.translations[""] ?? {});
-        for (const [msgid, entry] of translations) if (msgid && entry.msgstr[0]) entries.set(msgid, entry.msgstr[0]);
-        log.debug({ lang, entries: entries.size }, "catalog loaded");
-    } catch (error) {
-        log.warn({ lang, error: String(error) }, `${lang} catalog not loaded, strings stay English:`);
+    let entries: Record<string, string> = {};
+    if (lang !== "en") {
+        try {
+            entries = JSON.parse(readFileSync(new URL(`${lang}/translation.json`, LOCALES), "utf8")) as Record<string, string>;
+            log.debug({ lang, entries: Object.keys(entries).length }, "catalog loaded");
+        } catch (error) {
+            log.warn({ lang, error: String(error) }, `${lang} catalog not loaded, strings stay English:`);
+        }
     }
-    catalogs.set(lang, entries);
-    return entries;
+    const instance = createInstance();
+    instance.init({
+        resources: { [lang]: { translation: entries } },
+        lng: lang,
+        fallbackLng: "en",
+        keySeparator: false,
+        nsSeparator: false,
+        interpolation: { prefix: "{", suffix: "}", escapeValue: false },
+        initAsync: false,
+    });
+    catalogs.set(lang, instance);
+    return instance;
 }
 
 // The language tags of an `Accept-Language` header or POSIX locale (`uk_UA.UTF-8`) with a positive q-value, best first.
@@ -86,7 +96,7 @@ export function readerLocale(accept: string | undefined): string | undefined {
     return undefined;
 }
 
-// The language the process environment names, as gettext reads it.
+// The language the process environment names.
 export function environmentLanguage(): string {
     return negotiate(process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG);
 }
@@ -98,13 +108,13 @@ export function environmentLocale(): string | undefined {
 
 // Strings and text direction in `lang`; numbers, dates and units in `locale`, `lang` unless named.
 export function translator(lang: string, locale: string = lang): Translator {
-    const entries = lang === "en" ? new Map<string, string>() : catalog(lang);
+    const instance = catalog(lang);
     const format = (options: Intl.NumberFormatOptions) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1, ...options });
     return {
         lang,
         locale,
         dir: (new Intl.Locale(lang) as Intl.Locale & { getTextInfo(): { direction: "ltr" | "rtl" } }).getTextInfo().direction,
-        _: (msgid, variables = {}) => (entries.get(msgid) ?? msgid).replaceAll(/\{(\w+)\}/g, (match, key: string) => (Object.hasOwn(variables, key) ? String(variables[key]) : match)),
+        _: (key, variables = {}) => instance.t(key, { ...variables, defaultValue: key }),
         number: (value, options = {}) => format(options).format(value),
     };
 }
