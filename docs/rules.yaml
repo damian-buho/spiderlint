@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Damián Búho <damian.buho@proton.me>
+# SPDX-FileCopyrightText: 2027 Damián Búho <damian.buho@proton.me>
 #
 # SPDX-License-Identifier: AGPL-3.0-only
 
@@ -7306,6 +7306,17 @@ org:
               - https://www.rfc-editor.org/rfc/rfc9325#section-4.5
             rationale: An EC key gives the same security with a smaller certificate and a faster handshake, which speeds up the first load of every connection. Only HTTPS responses are checked.
             message: the certificate carries an RSA key, where an EC key makes a smaller handshake
+          - id: tls/key/deprecated
+            title: The certificate uses a P-256 key that browsers will reject
+            severity: warning
+            score: "6.0"
+            scope: page
+            rulesets:
+              - tls
+            references:
+              - https://www.feistyduck.com/newsletter/issue_144_goodbye_ec-256
+            rationale: Chrome, Edge, Firefox and Apple will reject public certificates whose chain uses a P-256 key from 15 March 2027, taking the site offline for most visitors. Only HTTPS pages with an EC key are checked.
+            message: certificate key uses the P-256 curve, which browsers reject from March 2027
           - id: tls/key/weak
             title: The certificate’s key is weaker than RSA 2048 or EC P-256
             severity: error

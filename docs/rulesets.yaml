@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Damián Búho <damian.buho@proton.me>
+# SPDX-FileCopyrightText: 2027 Damián Búho <damian.buho@proton.me>
 #
 # SPDX-License-Identifier: AGPL-3.0-only
 
@@ -731,6 +731,7 @@ org:
               - tls/certificate/expiring
               - tls/certificate/invalid
               - tls/ec-key/missing
+              - tls/key/deprecated
               - tls/key/weak
               - tls/protocol/deprecated
               - tls/signature/weak
@@ -1932,6 +1933,7 @@ org:
               - tls/certificate/expiring
               - tls/certificate/invalid
               - tls/ec-key/missing
+              - tls/key/deprecated
               - tls/key/weak
               - tls/protocol/deprecated
               - tls/signature/weak
@@ -2192,6 +2194,7 @@ org:
               - tls/certificate/expired
               - tls/certificate/expiring
               - tls/certificate/invalid
+              - tls/key/deprecated
               - tls/key/weak
               - tls/protocol/deprecated
               - tls/signature/weak
@@ -2488,6 +2491,7 @@ org:
               - tls/certificate/expiring
               - tls/certificate/invalid
               - tls/ec-key/missing
+              - tls/key/deprecated
               - tls/key/weak
               - tls/protocol/deprecated
               - tls/signature/weak
@@ -2663,6 +2667,7 @@ org:
               - tls/certificate/expiring
               - tls/certificate/invalid
               - tls/ec-key/missing
+              - tls/key/deprecated
               - tls/key/weak
               - tls/protocol/deprecated
               - tls/signature/weak
